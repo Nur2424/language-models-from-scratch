@@ -1,0 +1,18 @@
+# Model 03: configurable decoder-only Transformer (Model 02 at these defaults).
+# Code: models/attention/transformer_v2.py. Specification: models/attention/transformer_v2_spec.md.
+# Load with: load_config(default_config_paths("transformer_v2"), model_config_cls=TransformerV2Config)
+#
+# params is the architecture and the dropout rate; the recipe and capacity study declares each
+# arm's values in its own stage configuration files (training/recipe_capacity_study/configs/).
+
+model:
+  name: transformer_v2
+  params:
+    d_model: 42
+    num_layers: 1
+    num_heads: 3
+    max_len: 16
+    norm: layernorm
+    ffn: gelu
+    positions: learned
+    dropout: 0.0
