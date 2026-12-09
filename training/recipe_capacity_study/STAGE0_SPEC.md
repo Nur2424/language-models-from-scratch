@@ -200,7 +200,7 @@ Stage 0 is complete when all of these hold on your Mac:
 - the measured epoch times of the final configurations are recorded in the study README.
 
 Status on the author's Mac:
-- Model 03's 114 tests and the study's 34 tests pass; the full suite has not been rerun since they were added.
+- Model 03's 114 tests and the study's tests pass, and the full suite passes with them (2,198 passed, 19 skipped, all skips for CUDA or an earlier study's existing pilot folder).
 - Model 03 equals Model 02 bit for bit at the default options (`test_equals_model_02_at_defaults`).
 - Bit-identical reruns, resumption and parallel workers are shown on short runs (`test_recipe.py`, `test_sweep.py`), and the baseline recipe trains like the published run of seed 0 (`test_baseline_recipe_reproduces_the_published_run`); a repeated full 48-epoch run has not been made.
 - The Stage 1b gate passes: the ten published checkpoints give their published dev NLL to 1e-10.
