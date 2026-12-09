@@ -1,0 +1,14 @@
+# Stage 2, Block 1 (STAGE2_SPEC.md §2): optimiser, learning rate and schedule at 1 × 42, without
+# regularisation. E = 60 from the pilot (stage2 budget: e_min 78, ε = SE 0.0019 > floor; reviewed and
+# accepted: from epoch ~55 the mean curve only fluctuates within 2.037–2.043). The plain-SGD reference
+# is Stage 1d's 100% arm, selected with --reference, not trained again.
+stage: stage2_block1
+budget: stage2
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3, dropout: 0.0}
+  recipe: {optimizer: adamw, weight_decay: 0.0, clip_norm: 1.0, batch_size: 32, epochs: 60}
+grid:
+  recipe.lr: [0.001, 0.002, 0.004, 0.008]
+  recipe.schedule: [constant, warmup_cosine]

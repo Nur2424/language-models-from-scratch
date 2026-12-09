@@ -1,0 +1,17 @@
+# Stage 3, size 1 × 42 (STAGE3_SPEC.md §3–§4): learning rate × dropout with Stage 2's recipe,
+# successive halving 15 → 30 → 60 epochs keeping 3, then 2. The arm (2e-3, 0.1) is Stage 2's
+# winner (stage2_check:84f0a07420fa): it is trained again on purpose and must reproduce Stage 2's
+# records bit for bit (stage3 reproduce stage2_check stage3_s42).
+stage: stage3_s42
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3}
+  recipe: {optimizer: adamw, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+grid:
+  recipe.lr: [0.001, 0.002, 0.004]
+  model.dropout: [0.1, 0.2, 0.3]
+rungs:
+  fractions: [0.25, 0.5, 1.0]
+  keep: [3, 2]

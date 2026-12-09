@@ -1,0 +1,11 @@
+# Stage 1d (STAGE1_SPEC.md §5): the baseline (Model 03 at its defaults, plain SGD 0.1, constant
+# rate, no clipping) trained on a nested 25% subset of train-inner. Every fraction gets about the same
+# number of updates as 48 epochs of the full train-inner (34,608); the best inner-val epoch is kept.
+stage: stage1d_25
+budget: stage1
+view: search
+train_fraction: 0.25
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3}
+  recipe: {optimizer: sgd, lr: 0.1, schedule: constant, clip_norm: null, batch_size: 32, epochs: 192}

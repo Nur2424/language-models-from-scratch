@@ -1,0 +1,16 @@
+# Stage 3, size 2 × 70 (STAGE3_SPEC.md §3–§4): learning rate × dropout with Stage 2's recipe,
+# successive halving 15 → 30 → 60 epochs keeping 3, then 2. 1 × 42's winner was 2e-3 with dropout
+# 0.1 (2.0163); its edge extension (dropout 0.0) is stage2_check:25da4642f0b4 (2.0212), already run.
+stage: stage3_s70
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 70, num_layers: 2, num_heads: 5}
+  recipe: {optimizer: adamw, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+grid:
+  recipe.lr: [0.001, 0.002, 0.004]
+  model.dropout: [0.1, 0.2, 0.3]
+rungs:
+  fractions: [0.25, 0.5, 1.0]
+  keep: [3, 2]

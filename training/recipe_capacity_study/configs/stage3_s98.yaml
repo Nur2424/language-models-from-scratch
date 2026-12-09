@@ -1,0 +1,17 @@
+# Stage 3, size 4 × 98 (STAGE3_SPEC.md §3–§4): learning rate × dropout with Stage 2's recipe,
+# successive halving 15 → 30 → 60 epochs keeping 3, then 2. 2 × 70's winner was 2e-3 with dropout
+# 0.1 (1.9695); its edge extension (dropout 0.0) gave 2.0051, so 0.1 is an interior optimum there.
+# 4 × 98's winning learning rate and dropout are also used for the depth-against-width pair (§4).
+stage: stage3_s98
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 98, num_layers: 4, num_heads: 7}
+  recipe: {optimizer: adamw, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+grid:
+  recipe.lr: [0.001, 0.002, 0.004]
+  model.dropout: [0.1, 0.2, 0.3]
+rungs:
+  fractions: [0.25, 0.5, 1.0]
+  keep: [3, 2]

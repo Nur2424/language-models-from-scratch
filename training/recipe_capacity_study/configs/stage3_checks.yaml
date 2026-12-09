@@ -1,0 +1,17 @@
+# Stage 3, checks (STAGE3_SPEC.md §5) on Stage 3's overall winner, 8 × 70 at 2e-3 with dropout 0.1
+# (stage3_depth_width:904f9cf8776b, 1.9577), which Stage 4 builds on:
+#  - weight decay 0.1 (weight decay was fixed at 0 in Stage 3 and measured only at a low rate in Stage 2);
+#  - a shorter schedule, E = 40, in place of the optional E = 90 check: the 60-epoch runs reached their
+#    best inner-val epoch at 24–39, so a longer schedule cannot help, while a cosine schedule that ends
+#    near the best epoch might.
+# 2 seeds, full runs. Rank with: stage3 select <this file> --include stage3_depth_width:904f9cf8776b.
+stage: stage3_checks
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {num_layers: 8, d_model: 70, num_heads: 5, dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+arms:
+  - recipe: {weight_decay: 0.1}
+  - recipe: {epochs: 40}

@@ -1,0 +1,16 @@
+# Stage 0: time the study's six shapes (plan D2; Stage 0 specification §8). Two epochs each with
+# AdamW, one seed, four runs in parallel as in the real stages. No result here is used for any
+# decision except the epoch caps (E_max) of the Stage 2–3 epoch-budget pilots.
+stage: stage0_timing
+budget: stage0
+view: search
+seeds: [200]
+base:
+  recipe: {optimizer: adamw, lr: 0.002, schedule: constant, epochs: 2, batch_size: 32}
+arms:
+  - model: {num_layers: 1, d_model: 42, num_heads: 3}
+  - model: {num_layers: 2, d_model: 70, num_heads: 5}
+  - model: {num_layers: 4, d_model: 98, num_heads: 7}
+  - model: {num_layers: 4, d_model: 140, num_heads: 10}
+  - model: {num_layers: 2, d_model: 140, num_heads: 10}
+  - model: {num_layers: 8, d_model: 70, num_heads: 5}

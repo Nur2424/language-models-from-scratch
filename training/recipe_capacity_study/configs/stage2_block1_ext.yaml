@@ -1,0 +1,11 @@
+# Stage 2, Block 1 extension (STAGE2_SPEC.md §2): Block 1's winner by the selection rule is
+# AdamW 1e-3 with warm-up and cosine decay, at the low edge of the grid, so one value beyond the edge
+# is added with the winner's schedule. Selection then runs over this arm and all of Block 1
+# (--include stage2_block1), with the SGD reference shown (--reference stage1d_100).
+stage: stage2_block1_ext
+budget: stage2
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3, dropout: 0.0}
+  recipe: {optimizer: adamw, lr: 0.0005, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 32, epochs: 60}

@@ -1,0 +1,14 @@
+# Stage 2, Block 3 (STAGE2_SPEC.md §2): batch size. Block 2's winner by the selection rule is Block 1's
+# recipe without regularisation (AdamW 5e-4, warm-up and cosine, weight decay 0, dropout 0): weight
+# decay changed nothing within the margin and dropout made it worse. Batch 64 with the learning rate
+# at 0.5×, 1× and 2× that winner, the same 60 epochs (so half the updates). Select with
+# --include stage2_block1_ext (the batch-32 winner) --reference stage1d_100.
+stage: stage2_block3
+budget: stage2
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3, dropout: 0.0}
+  recipe: {optimizer: adamw, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+grid:
+  recipe.lr: [0.00025, 0.0005, 0.001]

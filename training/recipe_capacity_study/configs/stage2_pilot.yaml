@@ -1,0 +1,10 @@
+# Stage 2 epoch-budget pilot (STAGE2_SPEC.md §1, plan D10): AdamW at the centre of Block 1's
+# learning-rate grid, constant rate, dropout 0.1, weight decay 0.01, up to Stage 0's cap of 80 epochs
+# for 1 × 42. Its curve fixes E, the epoch budget and cosine length of every Stage 2 arm.
+stage: stage2_pilot
+budget: stage2
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 42, num_layers: 1, num_heads: 3, dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.003, schedule: constant, weight_decay: 0.01, clip_norm: 1.0, batch_size: 32, epochs: 80}

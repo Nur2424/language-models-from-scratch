@@ -1,0 +1,13 @@
+# Compute budget of the recipe and capacity study (plan decision D2), in CPU-hours counted at
+# single-run speed. Each stage may use its share; the rest of the 45 hours is the reserve, which a
+# run can use only with `--use-reserve "<reason>"`, and every use is recorded in the ledger.
+total_cpu_hours: 45.0
+stages:
+  stage0: 0.5    # timing check of the final configurations
+  stage1: 0.5    # reference points
+  stage2: 3.0    # recipe at the baseline's size
+  stage3: 16.0   # capacity × regularisation
+  stage4: 6.0    # architectural refinements
+  stage5: 3.0    # tokenization
+  stage6: 6.0    # confirmation
+  stage7: 0.5    # attribution

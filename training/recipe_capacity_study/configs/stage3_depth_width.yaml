@@ -1,0 +1,14 @@
+# Stage 3, depth against width (STAGE3_SPEC.md §4): 2 × 140 and 8 × 70, about 480k parameters like
+# 4 × 98 (470,498), each at 4 × 98's winning learning rate and dropout (2e-3, 0.1), 2 seeds, full
+# 60 epochs, no grid. These settings were tuned for 4 × 98, which may favour it; the comparison is
+# reported as that. Rank with: stage3 select <this file> --include stage3_s98:a2e1a68ed5c5.
+stage: stage3_depth_width
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+arms:
+  - model: {num_layers: 2, d_model: 140, num_heads: 10}
+  - model: {num_layers: 8, d_model: 70, num_heads: 5}

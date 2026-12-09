@@ -1,0 +1,10 @@
+# Stage 3, 4 × 98 edge extension (STAGE3_SPEC.md §5): the grid's winner (2e-3, dropout 0.1, 1.9611)
+# has its dropout at the lower edge, so one arm beyond it: dropout 0.0, 2 seeds, full 60 epochs.
+# Select over it and the grid: --include stage3_s98 --reference stage1d_100.
+stage: stage3_s98_ext
+budget: stage3
+view: search
+seeds: [200, 201]
+base:
+  model: {d_model: 98, num_layers: 4, num_heads: 7, dropout: 0.0}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
