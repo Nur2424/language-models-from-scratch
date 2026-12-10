@@ -1,0 +1,10 @@
+# Stage 4 amendment (STAGE4_SPEC.md §7): the base architecture with EMA. Identical to Stage 3's
+# configuration (stage3_checks:ad77dd7328da) except for ema_decay; training is bit-identical to those
+# runs, so the raw scores must reproduce them. Run on the reserve. Decision: stage4 choose.
+stage: stage4_base_ema
+budget: stage4
+view: search
+seeds: [200, 201]
+base:
+  model: {num_layers: 8, d_model: 70, num_heads: 5, dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.1, clip_norm: 1.0, batch_size: 64, epochs: 60, ema_decay: 0.999}

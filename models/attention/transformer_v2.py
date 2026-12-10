@@ -37,6 +37,8 @@ POSITIONS = ("learned", "rope")
 NORM_EPS = 1e-5
 INIT_STD, POS_STD = 0.02, 0.01
 ROPE_BASE = 10_000.0
+# What the model uses from a vocabulary (spec §5, as amended for Stage 5 token vocabularies)
+VOCAB_INTERFACE = ("num_classes", "pad_id", "bos_id", "eos_id", "decode", "to_dict")
 
 
 class IncompatibleCheckpointError(ValueError):
@@ -262,8 +264,10 @@ class TransformerV2LanguageModel(nn.Module):
     def __init__(self, vocab: Vocabulary, config: TransformerV2Config = TransformerV2Config(),  # noqa: B008
                  *, generator: torch.Generator) -> None:
         super().__init__()
-        if not isinstance(vocab, Vocabulary):
-            raise TypeError(f"vocab must be a utils.vocabulary.Vocabulary, got {type(vocab).__name__}")
+        missing = [a for a in VOCAB_INTERFACE if not hasattr(vocab, a)]
+        if missing:
+            raise TypeError(f"vocab must provide {VOCAB_INTERFACE} (a utils.vocabulary.Vocabulary or a token "
+                            f"vocabulary); {type(vocab).__name__} lacks {missing}")
         if not isinstance(config, TransformerV2Config):
             raise TypeError(f"config must be a TransformerV2Config, got {type(config).__name__}")
         if not isinstance(generator, torch.Generator) or generator.device.type != "cpu":

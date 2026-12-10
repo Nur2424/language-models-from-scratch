@@ -213,3 +213,59 @@ def test_baseline_recipe_reproduces_the_published_run(tmp_path) -> None:
         assert a["selection_nll"] == pytest.approx(b["dev_nll"], abs=1e-6)
     for a, b in zip(mine[1:3], published[1:3]):
         assert a["running_train_nll"] == pytest.approx(b["running_train_nll"], abs=1e-6)
+
+
+# ------------------------------------------------------------------ EMA (Stage 4 specification §2, §5)
+def test_ema_leaves_training_unchanged(tiny, tmp_path) -> None:
+    cfg = TransformerV2Config(d_model=12, num_layers=2, num_heads=3, dropout=0.1)
+    plain, averaged = tmp_path / "plain", tmp_path / "ema"
+    train_run(tiny, cfg, Recipe(lr=3e-3, epochs=3, batch_size=16), 4, plain)
+    out = train_run(tiny, cfg, Recipe(lr=3e-3, epochs=3, batch_size=16, ema_decay=0.9), 4, averaged)
+    a, b = history(plain), history(averaged)
+    for ra, rb in zip(a, b):
+        for key in ("param_sha256", "running_train_nll", "selection_nll", "clipped_fraction"):
+            assert ra[key] == rb[key]
+        assert "ema_selection_nll" in rb and "ema_selection_nll" not in ra
+    assert b[0]["ema_selection_nll"] == b[0]["selection_nll"]               # the average starts at the initial weights
+    assert out["best_ema_selection_nll"] == min(r["ema_selection_nll"] for r in b[1:])
+    assert (averaged / "model_best_ema.pt").is_file() and not (plain / "model_best_ema.pt").exists()
+    assert "best_ema_selection_nll" not in json.loads((plain / "status.json").read_text())
+
+
+def test_ema_update_by_hand() -> None:
+    vocab = Vocabulary.from_names(["abc"])
+    model = TransformerV2LanguageModel(vocab, SMALL, generator=make_generator(0))
+    ema = rc.EMA(model, 0.75)
+    start = [p.detach().clone() for p in model.parameters()]
+    with torch.no_grad():
+        for p in model.parameters():
+            p.add_(1.0)
+    ema.update(model)
+    for e, s in zip(ema.shadow, start):                                     # 0.75·s + 0.25·(s + 1) = s + 0.25
+        assert torch.allclose(e, s + 0.25, atol=1e-6)
+    trained = [p.detach().clone() for p in model.parameters()]
+    ema.swap_in(model)
+    assert all(torch.equal(p, e) for p, e in zip(model.parameters(), ema.shadow))
+    ema.swap_out(model)
+    assert all(torch.equal(p, t) for p, t in zip(model.parameters(), trained))   # restored exactly
+
+
+def test_ema_resumes(tiny, tmp_path) -> None:
+    r = Recipe(lr=3e-3, epochs=3, batch_size=16, ema_decay=0.8)
+    straight, broken = tmp_path / "s", tmp_path / "b"
+    train_run(tiny, SMALL, r, 2, straight)
+    train_run(tiny, SMALL, r, 2, broken, stop_epoch=1)
+    train_run(tiny, SMALL, r, 2, broken)
+    assert without_times(history(broken)) == without_times(history(straight))
+
+
+def test_ema_configuration_and_old_keys() -> None:
+    assert "ema_decay" not in rc.recipe_dict(Recipe()) and rc.recipe_dict(Recipe(ema_decay=0.999))["ema_decay"] == 0.999
+    for bad in (0.0, 1.0, 1.5, True):
+        with pytest.raises(ValueError):
+            Recipe(ema_decay=bad)
+    from training.recipe_capacity_study import sweep as sw
+    keys = {f: {a.key for a in sw.load_stage(sw.STUDY_DIR / "configs" / f).arms}
+            for f in ("stage2_check.yaml", "stage3_s42.yaml", "stage3_checks.yaml", "stage3_depth_width.yaml")}
+    assert "84f0a07420fa" in keys["stage2_check.yaml"] and "84f0a07420fa" in keys["stage3_s42.yaml"]
+    assert "ad77dd7328da" in keys["stage3_checks.yaml"] and "904f9cf8776b" in keys["stage3_depth_width.yaml"]

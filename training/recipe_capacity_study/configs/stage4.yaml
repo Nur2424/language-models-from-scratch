@@ -1,0 +1,18 @@
+# Stage 4 (STAGE4_SPEC.md): refinements on Stage 3's configuration (8 × 70, 5 heads, AdamW 2e-3,
+# warm-up and cosine over 60 epochs, batch 64, dropout 0.1, weight decay 0.1, clipping 1.0). The base
+# itself is stage3_checks:ad77dd7328da and is not trained again. Every run here also evaluates an
+# exponential moving average of its weights (decay 0.999). Decisions: stage4 summary.
+stage: stage4
+budget: stage4
+view: search
+seeds: [200, 201]
+base:
+  model: {num_layers: 8, d_model: 70, num_heads: 5, dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.1, clip_norm: 1.0, batch_size: 64, epochs: 60, ema_decay: 0.999}
+arms:
+  - model: {norm: rmsnorm, ffn: swiglu, positions: rope}     # bundle
+  - model: {ffn: swiglu, positions: rope}                    # bundle − RMSNorm
+  - model: {norm: rmsnorm, positions: rope}                  # bundle − SwiGLU
+  - model: {norm: rmsnorm, ffn: swiglu}                      # bundle − RoPE
+  - model: {num_heads: 2}                                    # d_k = 35
+  - model: {num_heads: 10}                                   # d_k = 7

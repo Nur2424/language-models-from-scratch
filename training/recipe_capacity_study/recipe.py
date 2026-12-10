@@ -52,6 +52,7 @@ class Recipe:
     clip_norm: float | None = 1.0
     warmup_fraction: float = 0.02
     final_lr_fraction: float = 0.1
+    ema_decay: float | None = None
 
     def __post_init__(self) -> None:
         if self.optimizer not in OPTIMIZERS:
@@ -80,6 +81,58 @@ class Recipe:
             object.__setattr__(self, "clip_norm", float(self.clip_norm))
         if not isinstance(self.decay_embedding, bool):
             raise ValueError("decay_embedding must be a bool")
+        if self.ema_decay is not None:
+            if isinstance(self.ema_decay, bool) or not isinstance(self.ema_decay, (int, float)) \
+                    or not 0.0 < self.ema_decay < 1.0:
+                raise ValueError(f"ema_decay must be in (0, 1) or None, got {self.ema_decay!r}")
+            object.__setattr__(self, "ema_decay", float(self.ema_decay))
+
+
+def recipe_dict(recipe: Recipe) -> dict[str, Any]:
+    """The recipe as written into run configurations and arm keys. Fields added after runs had
+    been made are left out while they hold their default (None), so earlier keys stay valid."""
+    out = asdict(recipe)
+    if out["ema_decay"] is None:
+        del out["ema_decay"]
+    return out
+
+
+class EMA:
+    """Exponential moving average of a model's parameters (Stage 4 specification §2).
+
+    ``update`` after every optimiser step: e ← d·e + (1 − d)·p. ``swap_in`` / ``swap_out``
+    temporarily load the average into the model for evaluation and restore the trained weights
+    exactly. Its ``state_dict`` travels in the resume checkpoint's scheduler slot."""
+
+    def __init__(self, model: nn.Module, decay: float) -> None:
+        self.decay = decay
+        self.shadow = [p.detach().clone() for p in model.parameters()]
+        self._saved: list[torch.Tensor] | None = None
+
+    @torch.no_grad()
+    def update(self, model: nn.Module) -> None:
+        for e, p in zip(self.shadow, model.parameters()):
+            e.mul_(self.decay).add_(p.detach(), alpha=1.0 - self.decay)
+
+    @torch.no_grad()
+    def swap_in(self, model: nn.Module) -> None:
+        self._saved = [p.detach().clone() for p in model.parameters()]
+        for p, e in zip(model.parameters(), self.shadow):
+            p.copy_(e)
+
+    @torch.no_grad()
+    def swap_out(self, model: nn.Module) -> None:
+        for p, s in zip(model.parameters(), self._saved):
+            p.copy_(s)
+        self._saved = None
+
+    def state_dict(self) -> dict[str, Any]:
+        return {"decay": self.decay, "shadow": [e.clone() for e in self.shadow]}
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        if state["decay"] != self.decay or len(state["shadow"]) != len(self.shadow):
+            raise ValueError("EMA state does not match this run")
+        self.shadow = [e.clone() for e in state["shadow"]]
 
 
 def total_steps(recipe: Recipe, num_train_names: int) -> int:
@@ -157,7 +210,7 @@ def _canonical(obj: Any) -> Any:
 
 
 def run_config(model_config: TransformerV2Config, recipe: Recipe, seed: int, data: StudyData) -> dict[str, Any]:
-    return _canonical({"model": asdict(model_config), "recipe": asdict(recipe), "seed": seed,
+    return _canonical({"model": asdict(model_config), "recipe": recipe_dict(recipe), "seed": seed,
                        "data": data.fingerprint()})
 
 
@@ -204,11 +257,13 @@ def train_run(data: StudyData, model_config: TransformerV2Config, recipe: Recipe
     X, Y, M = data.train.inputs, data.train.targets, data.train.mask
     sampler = EpochSampler(X.shape[0], recipe.batch_size, seed=derive_seed(seed, "data"))
     S = total_steps(recipe, X.shape[0])
-    C = loss_constant(data.train_names, recipe.batch_size)
+    C = recipe.batch_size * data.train.num_targets / X.shape[0]          # = loss_constant(names) for characters
     ckpt_cfg = {"model": model.config_dict(), "run": config}
     vocab_dict = data.vocab.to_dict()
     last = run_dir / "checkpoint_last.pt"
 
+    ema = EMA(model, recipe.ema_decay) if recipe.ema_decay is not None else None
+    best_ema, best_ema_epoch = math.inf, -1
     best_sel, best_epoch, step, epoch, cpu_total, wall_total = math.inf, -1, 0, 0, 0.0, 0.0
     if last.is_file():
         ck = load_checkpoint(last, expected_kind="resume")
@@ -219,19 +274,47 @@ def train_run(data: StudyData, model_config: TransformerV2Config, recipe: Recipe
         extra = ck["extra"]
         best_sel = math.inf if extra["best_selection_nll"] is None else extra["best_selection_nll"]
         best_epoch, cpu_total, wall_total = extra["best_epoch"], extra["cpu_seconds"], extra["wall_seconds"]
+        if ema is not None:
+            ema.load_state_dict(ck["scheduler_state"])
+            best_ema = math.inf if extra["best_ema_selection_nll"] is None else extra["best_ema_selection_nll"]
+            best_ema_epoch = extra["best_ema_epoch"]
         history = [r for r in _read_history(run_dir) if r["epoch"] <= epoch]
         (run_dir / "history.jsonl").write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in history))
     else:
         (run_dir / "history.jsonl").write_text("")
 
     def save_last() -> None:
+        extra = {"best_selection_nll": None if best_epoch < 0 else best_sel, "best_epoch": best_epoch,
+                 "cpu_seconds": cpu_total, "wall_seconds": wall_total}
+        if ema is not None:
+            extra.update({"best_ema_selection_nll": None if best_ema_epoch < 0 else best_ema,
+                          "best_ema_epoch": best_ema_epoch})
         save_checkpoint(last, kind="resume", model=model, optimizer=optimizer, epoch=epoch, step=step,
+                        scheduler=ema,          # the EMA state (None without EMA) travels in the scheduler slot
                         rng_state=capture_rng_state({"dropout": dropout_gen}), config=ckpt_cfg, vocab=vocab_dict,
-                        extra={"best_selection_nll": None if best_epoch < 0 else best_sel, "best_epoch": best_epoch,
-                               "cpu_seconds": cpu_total, "wall_seconds": wall_total})
+                        extra=extra)
+
+    def evaluate_ema(row: dict[str, Any]) -> None:
+        """Evaluate the averaged weights; keep the best as ``model_best_ema.pt``."""
+        nonlocal best_ema, best_ema_epoch
+        ema.swap_in(model)
+        try:
+            sel_ema = evaluate(model, data.selection)
+            row["ema_selection_nll"] = sel_ema["nll"]
+            row["ema_selection_by_position"] = sel_ema["by_position"]
+            if row["epoch"] >= 1 and sel_ema["nll"] < best_ema:
+                best_ema, best_ema_epoch = sel_ema["nll"], row["epoch"]
+                save_checkpoint(run_dir / "model_best_ema.pt", kind="best", model=model, epoch=row["epoch"],
+                                step=step, best_metric=best_ema, best_metric_name=f"{data.selection_name}_nll_ema",
+                                config=ckpt_cfg, vocab=vocab_dict)
+        finally:
+            ema.swap_out(model)
+        row["best_ema_epoch"] = best_ema_epoch
 
     def commit(row: dict[str, Any]) -> None:
         nonlocal best_sel, best_epoch
+        if ema is not None:
+            evaluate_ema(row)
         if row["epoch"] >= 1 and row["selection_nll"] < best_sel:
             best_sel, best_epoch = row["selection_nll"], row["epoch"]
             save_checkpoint(run_dir / "model_best.pt", kind="best", model=model, epoch=row["epoch"], step=step,
@@ -249,6 +332,9 @@ def train_run(data: StudyData, model_config: TransformerV2Config, recipe: Recipe
                                "num_parameters": model.num_parameters, "cpu_seconds": cpu_total,
                                "wall_seconds": wall_total, "torch": torch.__version__,
                                "threads": [torch.get_num_threads(), torch.get_num_interop_threads()]}
+        if ema is not None:
+            out.update({"best_ema_selection_nll": None if best_ema_epoch < 0 else best_ema,
+                        "best_ema_epoch": best_ema_epoch})
         if status == "completed" and best_epoch >= 0:          # clean training-set NLL of the kept model
             best = load_checkpoint(run_dir / "model_best.pt", expected_kind="best")
             model.load_state_dict(best["model_state"])
@@ -291,6 +377,8 @@ def train_run(data: StudyData, model_config: TransformerV2Config, recipe: Recipe
                         g.mul_(scale)
                     n_clipped += 1
                 optimizer.step()
+                if ema is not None:
+                    ema.update(model)
                 running += float(nll_sum.detach())
                 step += 1
                 n_steps += 1
@@ -310,8 +398,10 @@ def train_run(data: StudyData, model_config: TransformerV2Config, recipe: Recipe
                     "selection_nll": sel["nll"], "selection_by_position": sel["by_position"],
                     "clipped_fraction": n_clipped / n_steps, "mean_grad_norm": grad_sum / n_steps,
                     "param_sha256": param_sha256(model), "cpu_seconds": cpu, "wall_seconds": wall})
-            if train_nll > LN27:
-                return finish("failed_diverged", f"train NLL {train_nll:.4f} > ln 27 at epoch {epoch}")
+            # worse than guessing uniformly over the K classes: ln K (= ln 27 for characters; Stage 5)
+            if train_nll > math.log(data.vocab.num_classes):
+                return finish("failed_diverged", f"train NLL {train_nll:.4f} > ln {data.vocab.num_classes} "
+                                                 f"at epoch {epoch}")
     except FloatingPointError as exc:
         return finish("failed_mechanical", str(exc))
     if epoch < recipe.epochs:

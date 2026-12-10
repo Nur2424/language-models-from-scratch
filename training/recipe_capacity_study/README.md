@@ -137,3 +137,93 @@ These are two-seed, descriptive values. Claims are made only in Stage 6.
 - The total gain over the baseline is 0.03–0.08: **slightly exceeded**, at 0.087.
 
 **Open points:** only one weight-decay value (0.1) was tried, and it was not combined with other dropout rates. Weight decay 0.1 is the largest value tried in the whole study, so a larger one could still help. Stage 4 keeps both settings fixed.
+
+## Stage 4: architectural refinements
+
+Run on the author's Mac on 8 × 70 with Stage 3's recipe: 2 seeds per arm, every run also evaluating an exponential moving average (EMA, decay 0.999) of its weights. It used 7.83 CPU-hours; the share was 7.2, so 0.63 came from the reserve. The overshoot came from the four runs already in progress when the share was reached. In total, 21.1 of the study's 45 CPU-hours have been used.
+
+Scores are the mean of the two seeds' best inner-val NLL.
+
+| Arm | Raw weights | EMA weights |
+|---|---:|---:|
+| Base (LayerNorm, GELU, learned positions, 5 heads; Stage 3, no EMA) | 1.9526 | not measured |
+| Bundle: RMSNorm + SwiGLU + RoPE | 1.9549 | 1.9261 |
+| Bundle − RMSNorm | 1.9541 | 1.9267 |
+| Bundle − SwiGLU | 1.9488 | 1.9332 |
+| Bundle − RoPE | 1.9572 | 1.9269 |
+| 2 heads | 1.9475 | 1.9386 |
+| 10 heads | 1.9558 | 1.9413 |
+
+**Decisions by the rules of `STAGE4_SPEC.md` §4** (paired by seed, margin max(0.003, 2 SE)):
+- **The bundle against the base:** +0.0023 ± 0.0033, no gain.
+- **Removing each component, on raw weights:**
+  - RMSNorm: −0.0007, not kept;
+  - SwiGLU: −0.0061, not kept (the bundle is better without it);
+  - RoPE: +0.0023 within a margin of 0.0046, not kept.
+  - So no component is kept, and the base architecture is carried forward.
+- **Head count:** 2 heads −0.0050 against a margin of 0.0071, and 10 heads +0.0033; neither is adopted.
+- **EMA: adopted.** Over all 12 runs the EMA weights are 0.021 ± 0.0025 better than the raw weights of the same run, beyond the 0.01 smallest effect of interest.
+
+**Against the predictions:**
+- The bundle gains less than 0.01: **held** (it gains nothing).
+- EMA gains a small but real amount: **not held**, because the gain is large, 0.021.
+
+**Open point: EMA changes the architecture ranking.** The component rules were written to use raw weights, but the final model will be evaluated with EMA weights, and under EMA the ranking differs:
+- every SwiGLU arm scores 1.926–1.927 with EMA, the arms without SwiGLU 1.933–1.941;
+- so on raw weights SwiGLU looks harmful (−0.006 for removing it), and on EMA weights helpful (removing it costs +0.007).
+
+The base architecture itself was never evaluated with EMA, so the configuration that the rules carry forward has no EMA score yet.
+
+**Amendment check (`STAGE4_SPEC.md` §7).** The base architecture with EMA (`configs/stage4_base_ema.yaml`, 0.87 CPU-hours from the reserve) scores **1.9385** with EMA weights. Its raw scores reproduce Stage 3's runs exactly, which confirms that EMA leaves training untouched. The bundle with EMA scores **1.9261**, 0.0124 better, beyond the margin and beyond the 0.01 smallest effect of interest. By the amended rule, the bundle goes to Stage 6.
+
+Under EMA, removing RMSNorm (1.9267) or RoPE (1.9269) changes the bundle's score by less than 0.001. Removing SwiGLU costs 0.007 (1.9332). So under EMA, the SwiGLU block is the component that matters, and the opposite of its effect on raw weights. One plausible reading, not tested: the SwiGLU arms reach their best raw epoch earlier and overfit more (best raw epochs 24–35, against 40–42 for the base and for the bundle without SwiGLU), and averaging the weights recovers what that costs.
+
+**Configuration carried to Stage 6:**
+- **Model:** 8 × 70, 5 heads, RMSNorm, SwiGLU, rotary positions, 476,280 parameters.
+- **Recipe:** AdamW 2e-3, warm-up and cosine over 60 epochs, batch 64, dropout 0.1, weight decay 0.1, clipping at 1.0.
+- **Evaluation:** with EMA weights (decay 0.999).
+- **Score:** inner-val NLL **1.9261** with EMA:
+  - 0.113 better than the plain-SGD baseline (2.0391);
+  - 0.095 better than Kneser-Ney order 5 (2.0206).
+- Two seeds, descriptive.
+
+**Budget:** in total, 22.0 of the study's 45 CPU-hours have been used, 1.5 of them from the reserve.
+
+## Stage 5: tokenization
+
+Run on the author's Mac, at 2 × 70 with Stage 3's 2 × 70 recipe plus EMA (decay 0.999), on the search view, with seeds 200 and 201. The tokenizers are BPE with total vocabularies 64, 128 and 256 and Unigram LM with 128 and 256. All are written from scratch and learned from train-inner names only (`STAGE5_SPEC.md`).
+
+A score is NLL per character on inner-val: −log P(name) summed over names, divided by the letters + 1. It is taken from each run's best EMA epoch and averaged over the two seeds. The primary score uses the canonical segmentation. The secondary score sums over every segmentation, enumerated, at most 160 per name.
+
+| Arm | Tokens per name | Per-character NLL | Against characters | All segmentations |
+|---|---:|---:|---:|---:|
+| Characters | 6.1 | **1.9655** | | |
+| BPE 64 | 4.45 | 1.9743 | +0.009 | 1.9717 |
+| Unigram 128 | 3.91 | 1.9801 | +0.015 | 1.9727 |
+| BPE 128 | 3.79 | 1.9842 | +0.019 | 1.9755 |
+| BPE 256 | 3.27 | 2.0009 | +0.035 | 1.9847 |
+| Unigram 256 | 3.30 | 2.0018 | +0.036 | 1.9826 |
+
+**Decision:** every tokenizer is worse than characters, beyond the margin max(0.003, 2 SE). So no tokenizer qualifies, Step B is not run, and Stage 6 uses characters. The plan's secondary Stage 6 comparison of a tokenization finalist against F2 is dropped.
+
+**What the results show:**
+- **The larger the vocabulary, the worse the score.** At equal vocabulary, BPE and Unigram are close.
+- **It is not caused by the canonical segmentation.** Summing over all segmentations lowers the token scores by 0.003–0.019, and BPE 64 still ends 0.006 above characters.
+- **It is not caused by rare tokens.** Every inner-val token occurs at least 10 times in train-inner.
+- **Token models overfit more.** EMA gains 0.016–0.022 over the raw weights for them, against 0.004 for characters.
+- **The character runs check the setup.** Their raw-weight score, 1.9695, reproduces Stage 3's 2 × 70 result.
+
+**By name length** (difference from characters, seed means; descriptive, with no intervals):
+- **Lengths 4–8 (2,366 of 2,578 inner-val names):** every tokenizer is worse, by 0.005–0.021 at BPE 64 and 0.024–0.052 at vocabulary 256.
+- **Length 9 (108 names):** mixed; BPE 64 is better by 0.010, the others are worse by 0.009–0.047.
+- **Length 3 (57 names):** every tokenizer is better, by 0.026–0.083.
+- **Length 10 and longer (43 names, pooled):** every tokenizer is better, by 0.007–0.073.
+- **Length 2:** only 4 names, so it is not interpreted.
+
+Tokens help on the short and the long names and lose on the typical ones, and the typical ones decide the mean. The groups at the ends are small, so this is a pattern to note, not a finding.
+
+**Against the prediction** (characters win by at least 0.01 at vocabulary 256, and the gap narrows at 64): **held**, 0.035–0.036 at 256 and 0.009 at 64.
+
+**A bug, recorded:** the first run of the four larger tokenizers stopped every run after epoch 1. The divergence rule compared the training NLL with ln 27, which is right only for 27 characters; a token model starts near ln V. The rule now compares with ln V, which is the same rule for characters. The stopped runs are kept in `_stage5a_ln27_bug/` and are not counted in the ledger: 0.016 CPU-hours.
+
+**Budget:** Stage 5 used 1.60 of its 3.0 CPU-hours. In total, 23.6 of the study's 45 have been used, 1.5 of them from the reserve.

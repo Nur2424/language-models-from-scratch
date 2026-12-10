@@ -46,7 +46,7 @@ from typing import Any, Callable
 import yaml
 
 from models.attention.transformer_v2 import TransformerV2Config
-from training.recipe_capacity_study.recipe import FINISHED, Recipe, run_status, train_run
+from training.recipe_capacity_study.recipe import FINISHED, Recipe, recipe_dict, run_status, train_run
 from training.recipe_capacity_study.run_lock import study_lock
 from training.recipe_capacity_study.splits import VIEWS, StudyData, load_study_data
 from utils.io import atomic_write_json, read_json
@@ -68,7 +68,7 @@ class Arm:
     recipe: Recipe
 
     def as_dict(self) -> dict[str, Any]:
-        return {"model": asdict(self.model), "recipe": asdict(self.recipe)}
+        return {"model": asdict(self.model), "recipe": recipe_dict(self.recipe)}
 
     @property
     def key(self) -> str:
@@ -88,6 +88,7 @@ class Stage:
     keep: tuple[float, ...] | None
     file_sha256: str
     train_fraction: float = 1.0
+    tokenizer: str | None = None                  # Stage 5: "<kind>_<size>", from TOKENIZER_DIR
 
 
 def _set(tree: dict[str, Any], dotted: str, value: Any) -> None:
@@ -133,7 +134,7 @@ def load_stage(path: str | Path) -> Stage:
     path = Path(path)
     raw_text = path.read_text()
     raw = yaml.safe_load(raw_text)
-    known = {"stage", "budget", "view", "seeds", "base", "grid", "arms", "rungs", "train_fraction"}
+    known = {"stage", "budget", "view", "seeds", "base", "grid", "arms", "rungs", "train_fraction", "tokenizer"}
     if not isinstance(raw, dict) or set(raw) - known:
         raise ValueError(f"{path}: unknown keys {sorted(set(raw or {}) - known)}")
     for key in ("stage", "budget", "view", "seeds"):
@@ -156,10 +157,13 @@ def load_stage(path: str | Path) -> Stage:
     fraction = raw.get("train_fraction", 1.0)
     if isinstance(fraction, bool) or not isinstance(fraction, (int, float)) or not 0 < fraction <= 1:
         raise ValueError(f"{path}: train_fraction must be in (0, 1]")
+    tokenizer = raw.get("tokenizer")
+    if tokenizer is not None and (raw["view"] != "search" or fraction != 1.0):
+        raise ValueError(f"{path}: a tokenizer is used only on the full search view")
     return Stage(name=str(raw["stage"]), budget=str(raw["budget"]), view=raw["view"], seeds=seeds,
                  arms=expand_arms(raw.get("base"), raw.get("grid"), raw.get("arms")), fractions=fractions,
                  keep=keep, file_sha256=hashlib.sha256(raw_text.encode()).hexdigest(),
-                 train_fraction=float(fraction))
+                 train_fraction=float(fraction), tokenizer=tokenizer)
 
 
 def rung_epochs(epochs: int, fractions: tuple[float, ...] | None) -> list[int]:
@@ -289,20 +293,33 @@ def record_reserve_use(stage: Stage, reason: str, root: Path = RESULTS) -> None:
 
 
 # =================================================================== running
-_WORKER_DATA: dict[tuple[str, float], StudyData] = {}
+_WORKER_DATA: dict[tuple, StudyData] = {}
+TOKENIZER_DIR = RESULTS / "stage5_tokenizers"
 
 
-def _worker_init(view: str, fraction: float = 1.0) -> None:
+def load_data(view: str, fraction: float = 1.0, tokenizer: str | None = None,
+              tokenizer_dir: Path | None = None) -> StudyData:
+    if tokenizer is None:
+        return load_study_data(view, fraction)
+    from training.recipe_capacity_study.splits import load_token_view
+    from training.recipe_capacity_study.tokenizers import TokenVocabulary
+    path = (tokenizer_dir or TOKENIZER_DIR) / f"{tokenizer}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} is missing: run `stage5 tokenizers` first")
+    return load_token_view(TokenVocabulary.from_dict(read_json(path)["vocabulary"]), tokenizer)
+
+
+def _worker_init(view: str, fraction: float = 1.0, tokenizer: str | None = None) -> None:
     import torch
 
     from utils.reproducibility import configure_determinism
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     configure_determinism(True)
-    _WORKER_DATA[(view, fraction)] = load_study_data(view, fraction)
+    _WORKER_DATA[(view, fraction, tokenizer)] = load_data(view, fraction, tokenizer)
 
 
-def _work(job: tuple[tuple[str, float], dict[str, Any], int, str, int]) -> dict[str, Any]:
+def _work(job: tuple[tuple[str, float, str | None], dict[str, Any], int, str, int]) -> dict[str, Any]:
     key, arm, seed, folder, stop = job
     out = train_run(_WORKER_DATA[key], TransformerV2Config(**arm["model"]), Recipe(**arm["recipe"]), seed,
                     Path(folder), stop_epoch=stop)
@@ -320,7 +337,7 @@ def _pending(stage: Stage, arms: list[Arm], epoch_of: Callable[[Arm], int], root
             done = max((r["epoch"] for r in _history(folder)), default=0)
             if done >= stop:
                 continue
-            jobs.append(((stage.view, stage.train_fraction), arm.as_dict(), seed, str(folder), stop))
+            jobs.append(((stage.view, stage.train_fraction, stage.tokenizer), arm.as_dict(), seed, str(folder), stop))
     return jobs
 
 
@@ -329,14 +346,14 @@ def _execute(jobs: list[tuple], stage: Stage, workers: int, reserve_reason: str 
     """Run jobs, at most ``workers`` at a time, checking the budget before each start.
     ``workers = 0`` runs in this process (tests), with ``data`` given."""
     if workers == 0:
-        key = (stage.view, stage.train_fraction)
-        _WORKER_DATA[key] = data if data is not None else load_study_data(stage.view, stage.train_fraction)
+        key = (stage.view, stage.train_fraction, stage.tokenizer)
+        _WORKER_DATA[key] = data if data is not None else load_data(*key)
         for job in jobs:
             check_budget(stage, reserve_reason, root, budget_file)
             _work(job)
         return
     ctx = mp.get_context("spawn")
-    with ctx.Pool(workers, initializer=_worker_init, initargs=(stage.view, stage.train_fraction),
+    with ctx.Pool(workers, initializer=_worker_init, initargs=(stage.view, stage.train_fraction, stage.tokenizer),
                   maxtasksperchild=None) as pool:
         queue, running = list(jobs), []
         while queue or running:
@@ -366,6 +383,9 @@ def rank(stage: Stage, arms: list[Arm], epoch_of: Callable[[Arm], int], root: Pa
 def run_stage(stage: Stage, *, workers: int = 4, reserve_reason: str | None = None, root: Path = RESULTS,
               budget_file: Path = BUDGET_FILE, data: StudyData | None = None) -> dict[str, Any]:
     """Run (or resume) a whole stage, rung by rung; write ``<stage>/summary.json`` and the ledger."""
+    if stage.budget == "stage6":                  # confirmation runs only after the pre-registration
+        from training.recipe_capacity_study.stage6 import check_preregistration
+        check_preregistration(root)
     folder = root / stage.name
     folder.mkdir(parents=True, exist_ok=True)
     meta = {"stage": stage.name, "budget": stage.budget, "view": stage.view, "seeds": list(stage.seeds),
@@ -374,6 +394,8 @@ def run_stage(stage: Stage, *, workers: int = 4, reserve_reason: str | None = No
             "arms": {a.key: a.as_dict() for a in stage.arms}}
     if stage.train_fraction != 1.0:
         meta["train_fraction"] = stage.train_fraction
+    if stage.tokenizer is not None:
+        meta["tokenizer"] = stage.tokenizer
     meta_path = folder / "stage.json"
     if meta_path.is_file() and read_json(meta_path) != json.loads(json.dumps(meta)):
         raise ValueError(f"{folder} was started with a different stage declaration")

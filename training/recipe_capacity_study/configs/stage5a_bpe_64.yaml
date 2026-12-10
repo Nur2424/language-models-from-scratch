@@ -1,0 +1,10 @@
+# Stage 5, Step A (STAGE5_SPEC.md §3): tokenizer bpe_64 (learned from train-inner names; stage5 tokenizers) at 2 × 70
+# with Stage 3's 2 × 70 recipe and EMA. Scores are NLL per character on inner-val (stage5 summary).
+stage: stage5a_bpe_64
+budget: stage5
+view: search
+tokenizer: bpe_64
+seeds: [200, 201]
+base:
+  model: {d_model: 70, num_layers: 2, num_heads: 5, dropout: 0.1}
+  recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60, ema_decay: 0.999}

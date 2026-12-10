@@ -17,8 +17,10 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from utils.data import NextTokenSequences, Splits, check_vocab_coverage, load_names, make_next_token_sequences, \
-    split_names
+import torch
+
+from utils.data import IGNORE_INDEX, NextTokenSequences, Splits, check_vocab_coverage, load_names, \
+    make_next_token_sequences, pad_sequences, split_names
 from utils.reproducibility import derive_seed
 from utils.vocabulary import Vocabulary
 
@@ -49,9 +51,14 @@ class StudyData:
     train: NextTokenSequences = field(repr=False)
     selection: NextTokenSequences = field(repr=False)
     train_fraction: float = 1.0
+    tokenizer: str | None = None                  # Stage 5: "<kind>_<size>"; None = characters (the default)
 
     def fingerprint(self) -> dict[str, Any]:
         extra = {} if self.train_fraction == 1.0 else {"train_fraction": self.train_fraction}
+        if self.tokenizer is not None:
+            extra.update({"tokenizer": self.tokenizer, "tokenizer_sha256": self.vocab.sha256(),
+                          "selection_chars": sum(len(n) + 1 for n in self.selection_names),
+                          "train_chars": sum(len(n) + 1 for n in self.train_names)})
         return {**extra, "view": self.view, "selection": self.selection_name,
                 "split_seed": SPLIT_SEED, "inner_seed": INNER_SEED if self.view == "search" else None,
                 "train_names": len(self.train_names), "train_targets": self.train.num_targets,
@@ -103,3 +110,20 @@ def load_study_data(view: str, train_fraction: float = 1.0) -> StudyData:
                      train=make_next_token_sequences(list(train), vocab, max_len=MAX_LEN),
                      selection=make_next_token_sequences(list(selection), vocab, max_len=MAX_LEN),
                      train_fraction=float(train_fraction))
+
+
+def make_token_sequences(names: tuple[str, ...], vocab: Any, max_len: int = MAX_LEN) -> NextTokenSequences:
+    """BOS-prefixed, EOS-terminated token sequences of each name's canonical segmentation."""
+    encoded = [vocab.encode(n) for n in names]
+    inputs, lengths = pad_sequences([[vocab.bos_id, *ids] for ids in encoded], pad_value=vocab.pad_id, max_len=max_len)
+    targets, _ = pad_sequences([[*ids, vocab.eos_id] for ids in encoded], pad_value=IGNORE_INDEX, max_len=max_len)
+    mask = torch.arange(inputs.shape[1]).unsqueeze(0) < lengths.unsqueeze(1)
+    return NextTokenSequences(inputs=inputs, targets=targets, lengths=lengths, mask=mask)
+
+
+def load_token_view(vocab: Any, name: str) -> StudyData:
+    """The search view with names encoded by a Stage 5 tokenizer (``name``: "<kind>_<size>")."""
+    base = load_study_data("search")
+    return StudyData(view="search", selection_name=base.selection_name, vocab=vocab, train_names=base.train_names,
+                     selection_names=base.selection_names, train=make_token_sequences(base.train_names, vocab),
+                     selection=make_token_sequences(base.selection_names, vocab), tokenizer=name)

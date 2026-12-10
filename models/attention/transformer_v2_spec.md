@@ -160,6 +160,7 @@ The 4 × 98 shape is both the third capacity point and the middle of the depth-a
 | `set_dropout_generator(g)` / `dropout_generator` | A CPU `torch.Generator`; its state is saved and restored by the training code |
 | Device, dtype | CPU float32 for the study; float64 for reference tests |
 | Errors | `ValueError` for invalid inputs, as Model 02; `ValueError` at construction for an invalid configuration (§9) |
+| Vocabulary (amendment, recipe and capacity study Stage 5) | Any object with `num_classes`, `pad_id`, `bos_id`, `eos_id`, `decode` and `to_dict` is accepted, not only `utils.vocabulary.Vocabulary`; otherwise `TypeError`. K = `num_classes` and PAD = `pad_id`. Behaviour with a `Vocabulary` is unchanged. `from_checkpoint` still rebuilds only a `Vocabulary`; token models are loaded through `load_state_dict` |
 
 ## 6. PyTorch implementation policy
 
