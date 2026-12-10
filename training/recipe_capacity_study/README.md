@@ -148,7 +148,7 @@ Scores are the mean of the two seeds' best inner-val NLL.
 |---|---:|---:|
 | Base (LayerNorm, GELU, learned positions, 5 heads; Stage 3, no EMA) | 1.9526 | not measured |
 | Bundle: RMSNorm + SwiGLU + RoPE | 1.9549 | 1.9261 |
-| Bundle − RMSNorm | 1.9541 | 1.9267 |
+| Bundle − RMSNorm | 1.9541 | 1.9266 |
 | Bundle − SwiGLU | 1.9488 | 1.9332 |
 | Bundle − RoPE | 1.9572 | 1.9269 |
 | 2 heads | 1.9475 | 1.9386 |
@@ -176,7 +176,7 @@ The base architecture itself was never evaluated with EMA, so the configuration 
 
 **Amendment check (`STAGE4_SPEC.md` §7).** The base architecture with EMA (`configs/stage4_base_ema.yaml`, 0.87 CPU-hours from the reserve) scores **1.9385** with EMA weights. Its raw scores reproduce Stage 3's runs exactly, which confirms that EMA leaves training untouched. The bundle with EMA scores **1.9261**, 0.0124 better, beyond the margin and beyond the 0.01 smallest effect of interest. By the amended rule, the bundle goes to Stage 6.
 
-Under EMA, removing RMSNorm (1.9267) or RoPE (1.9269) changes the bundle's score by less than 0.001. Removing SwiGLU costs 0.007 (1.9332). So under EMA, the SwiGLU block is the component that matters, and the opposite of its effect on raw weights. One plausible reading, not tested: the SwiGLU arms reach their best raw epoch earlier and overfit more (best raw epochs 24–35, against 40–42 for the base and for the bundle without SwiGLU), and averaging the weights recovers what that costs.
+Under EMA, removing RMSNorm (1.9266) or RoPE (1.9269) changes the bundle's score by less than 0.001. Removing SwiGLU costs 0.007 (1.9332). So under EMA, the SwiGLU block is the component that matters, and the opposite of its effect on raw weights. One plausible reading, not tested: the SwiGLU arms reach their best raw epoch earlier and overfit more (best raw epochs 24–35, against 40–42 for the base and for the bundle without SwiGLU), and averaging the weights recovers what that costs.
 
 **Configuration carried to Stage 6:**
 - **Model:** 8 × 70, 5 heads, RMSNorm, SwiGLU, rotary positions, 476,280 parameters.

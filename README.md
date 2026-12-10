@@ -2,7 +2,7 @@
 
 Character-level language models, from a counting bigram to two Transformer designs, each implemented in PyTorch from its specification and studied in a controlled experiment. Every step asks what the architectural change actually buys, and answers with predeclared comparisons, ten paired seeds, a declared smallest effect of interest and a test split used once.
 
-The models of the first stages follow Andrej Karpathy's makemore lectures. The recurrent and attention models, the five studies and the methodology go beyond them ([what comes from where](#foundation-and-what-this-repository-adds)). The headline result: at about 23k parameters and under one training protocol, a GPT-2-style Transformer beats a vanilla RNN and a WaveNet-style tree by about 0.02 nats per character on every seed, but not by reaching further back. Its lead lies in the first eight characters of a name, which the tree also sees in full.
+The models of the first stages follow Andrej Karpathy's makemore lectures. The recurrent and attention models, the six studies and the methodology go beyond them ([what comes from where](#foundation-and-what-this-repository-adds)). The headline result: at about 23k parameters and under one training protocol, a GPT-2-style Transformer beats a vanilla RNN and a WaveNet-style tree by about 0.02 nats per character on every seed, but not by reaching further back. Its lead lies in the first eight characters of a name, which the tree also sees in full.
 
 [Findings](#key-findings) · [Results](#results) · [Method](#how-the-evidence-was-produced) · [Engineering](#engineering) · [Studies](#the-studies) · [Limitations](#limitations) · [Reproduce](#reproduce) · [References](#references-and-acknowledgements)
 
@@ -36,6 +36,8 @@ The project began with four of Andrej Karpathy's makemore lectures ([Neural Netw
 
 5. **Two methodological results.** First, the training protocol alone moves the same model, WaveNet+BN, by +0.0071 in test NLL (95% CI 0.0020 to 0.0123), close to the size of the architectural effects (Figure 1b). This is why results are compared only within a protocol. Second, the diagnostic that measures context use in the RNN, restarting the name from its start token, is confounded for Transformers, because it also resets absolute positions. Keeping the positions removes most of the measured penalty: with only the last 3 characters, the Transformers lose 0.09–0.23 nats with positions kept against 2.3–2.5 with positions reset. [Report §7](results/experiments/transformer_study/REPORT.md#7-context-use-and-attention-t-rq3-t-rq4)
 
+6. **Within a fixed budget, size and a modern recipe gain far more than architecture, and the recipe matters mostly for the larger model.** A follow-up study searched the training recipe, model size, architecture and tokenization on a held-out part of the training split within 45 CPU-hours, then retrained the result from scratch with ten fresh seeds under a pre-registered test. An 8-layer Transformer of width 70 (476k parameters), with RMSNorm, SwiGLU, rotary positions and an average of its weights (EMA), reaches a test NLL of 1.9333 ± 0.0008: 0.111 below Transformer (GPT-2) (95% CI 0.107 to 0.114, all ten seeds). At the baseline's size, the new recipe alone gains only 0.012, not established beyond the 0.01 margin, but removing it from the final model costs 0.048. Subword tokenizers lost to characters at every vocabulary size tried, and a count-based Kneser-Ney model of order 5 beats the published Transformer by 0.022. [Report §5–6](results/experiments/recipe_capacity_study/REPORT.md#5-test-results)
+
 ![Figure 2](figures/out/readme_fig2.png)
 
 **Figure 2.** Where the architectural advantages come from. (a) WaveNet study: the paired difference in test NLL between WaveNet and the MLP, without and with batch normalisation, grouped by how often the target's 8-character context occurs in training. Exploratory: the categories were fixed on dev before the single test evaluation; intervals are 95% confidence intervals over ten seeds. (b) Transformer study: the paired difference in dev NLL between Transformer (GPT-2) and WaveNet+BN by the number of characters already read, positions 9–13 pooled. The shading marks what WaveNet+BN's window contains: the whole name so far up to i = 7, no start token at i = 8, fewer characters than the name from i = 9. The intervals are 95% intervals from standard errors clustered by name, which treat each name rather than each character as the unit of variation; seed variability enters through the average over ten seeds. The Transformer is ahead at positions 0, 2–5 and 7, by more than 0.01 at positions 2–5; from position 8 on, no difference is established. The panels come from different studies, endpoints and protocols, so their magnitudes are not directly comparable.
@@ -62,6 +64,11 @@ Test NLL in nats per character, mean ± standard error over ten seeds, each eval
 | WaveNet+BN | 22,397 | 8 characters | 2.0653 ± 0.0016 | [Transformer](training/transformer_study/) |
 | Transformer (2017) | 22,680 | whole name | 2.0644 ± 0.0006 | [Transformer](training/transformer_study/) |
 | Transformer (GPT-2) | 23,604 | whole name | **2.0439 ± 0.0014** | [Transformer](training/transformer_study/) |
+| ***Recipe and capacity study*** (AdamW and a cosine schedule, settings searched on a held-out part of the training split; compared with Transformer (GPT-2) above as a fixed reference) | | | | |
+| Kneser-Ney, order 5 | counts | 4 characters | 2.0216 (no seeds) | [Recipe and capacity](training/recipe_capacity_study/) |
+| Transformer (GPT-2), new recipe | 23,604 | whole name | 2.0316 ± 0.0012 | [Recipe and capacity](training/recipe_capacity_study/) |
+| 8 × 70 Transformer, RMSNorm + SwiGLU + RoPE, EMA | 476,280 | whole name | **1.9333 ± 0.0008** | [Recipe and capacity](training/recipe_capacity_study/) |
+| Ensemble of the ten 8 × 70 models | 10 × 476,280 | whole name | 1.9027 (one ensemble) | [Recipe and capacity](training/recipe_capacity_study/) |
 
 **Model names.** MLP and MLP+BN: a flat one-hidden-layer MLP, without and with batch normalisation. WaveNet and WaveNet+BN: the hierarchical tree of this project (not the audio WaveNet), without and with batch normalisation. RNN: a single-layer Elman RNN with hidden size 128. Transformer (2017) and Transformer (GPT-2): one-layer decoder-only Transformers of width 42 following the 2017 and the GPT-2 designs; neither is the original model. WaveNet+BN appears twice because it was trained separately under each protocol.
 
@@ -94,13 +101,14 @@ Within the MLP study, going from 3 to 8 characters of context lowers dev NLL by 
 | [WaveNet](training/wavenet_study/) | Does hierarchical merging beat a flat layer at equal size, with and without BatchNorm? | 2×2 design, ten paired seeds, Holm-corrected primary family, test once after a freeze | Tree better in both cases; BatchNorm's effect inside the tree inconclusive ([report](results/experiments/wavenet_study/final/analysis/final/REPORT.md)) |
 | [RNN](training/rnn_study/) | How do gradients and context dependence behave across the recurrence, at initialisation and in training? | Jacobian, gradient and context diagnostics at 49 points per run; ten seeds; hash-frozen | Finding 4 ([report](results/experiments/rnn_study/REPORT.md)) |
 | [Transformer](training/transformer_study/) | Does attention add value over recurrence and hierarchy at equal size? | Four arms under one protocol, shape and budgets by pilot, equivalence test, name-clustered position analysis | Findings 1, 2 and 5 ([report](results/experiments/transformer_study/REPORT.md)) |
+| [Recipe and capacity](training/recipe_capacity_study/) | How low can the loss go within 45 CPU-hours, and how much do recipe, size, architecture and tokenization each contribute? | Staged search on an inner split of the training data; pre-registered confirmation with ten fresh seeds; test once after a freeze; attribution in two orders | Finding 6 ([report](results/experiments/recipe_capacity_study/REPORT.md)) |
 
 ## Limitations
 
-- **Small scale.** One dataset of 32,033 names of at most 15 characters, models of about 23k parameters, ten seeds. Nothing here concerns long contexts or large models.
+- **Small scale.** One dataset of 32,033 names of at most 15 characters, models of about 23k parameters (up to 476k in the recipe and capacity study), ten seeds. Nothing here concerns long contexts or large models.
 - **Comparisons of bundles.** Tree against flat, and the 2017 against the GPT-2 design, change several choices at once; the results belong to those bundles.
 - **Protocol-bound results.** Every comparison holds within its training protocol, and the protocol itself moves results by about 0.007 (Figure 1b).
-- **One optimiser.** All final models are trained with plain SGD; conclusions under other optimisers were not tested.
+- **One optimiser per study.** The final models of the first five studies are trained with plain SGD; the recipe and capacity study uses AdamW. Architectural comparisons under other optimisers were not tested.
 
 Each study's report lists its own limitations in full.
 
@@ -109,7 +117,7 @@ Each study's report lists its own limitations in full.
 ```bash
 pip install -r requirements-dev.txt     # Python ≥ 3.10, PyTorch ≥ 2.0
 python3 -m pytest -q                    # the full test suite
-python3 figures/make_figures.py         # rebuild both figures from the published results
+python3 figures/make_figures.py         # rebuild the figures from the published results
 ```
 
 Each study README describes its stages, what is published and how to check the results.
