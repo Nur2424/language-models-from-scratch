@@ -1,0 +1,39 @@
+{
+  "stage": "stage3_s70_ext",
+  "complete": true,
+  "rungs": [
+    [
+      {
+        "arm": "f8dd21fb4afd",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.005104007764838
+      }
+    ]
+  ],
+  "winner": "f8dd21fb4afd",
+  "winner_config": {
+    "model": {
+      "d_model": 70,
+      "num_layers": 2,
+      "num_heads": 5,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.0
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "warmup_cosine",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 64,
+      "epochs": 60,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "cpu_hours": 0.2248773255555555
+}

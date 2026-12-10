@@ -101,8 +101,8 @@ def test_rungs_and_keep() -> None:
 
 def test_budget_file_of_the_study() -> None:
     b = sw.load_budget()
-    assert b["total"] == 45.0 and sum(b["shares"].values()) == pytest.approx(31.31)
-    assert b["reserve"] == pytest.approx(13.69)                    # after the declared Stage 3–6 changes
+    assert b["total"] == 45.0 and sum(b["shares"].values()) == pytest.approx(33.1)
+    assert b["reserve"] == pytest.approx(11.9)                     # after the declared Stage 3–7 changes
     assert b["shares"]["stage3"] == 10.4 and b["shares"]["stage4"] == 7.2
     assert set(b["shares"]) == {f"stage{i}" for i in range(8)}
 

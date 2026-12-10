@@ -227,3 +227,117 @@ Tokens help on the short and the long names and lose on the typical ones, and th
 **A bug, recorded:** the first run of the four larger tokenizers stopped every run after epoch 1. The divergence rule compared the training NLL with ln 27, which is right only for 27 characters; a token model starts near ln V. The rule now compares with ln V, which is the same rule for characters. The stopped runs are kept in `_stage5a_ln27_bug/` and are not counted in the ledger: 0.016 CPU-hours.
 
 **Budget:** Stage 5 used 1.60 of its 3.0 CPU-hours. In total, 23.6 of the study's 45 have been used, 1.5 of them from the reserve.
+
+## Stage 6: confirmation and the final test
+
+Run on the author's Mac, following `STAGE6_SPEC.md`. The specification was pre-registered by hash (`7fa68751…`) before any confirmation run.
+- **F1 and F2:** retrained from scratch on the full training split with seeds 0–9, keeping the best dev epoch.
+- **B:** the published Transformer (GPT-2) checkpoints.
+- **E:** the ten F2 models averaged in probability.
+- **KN:** Kneser-Ney order 5, refitted on the training split.
+
+Checkpoints, counts and code were frozen by hash, and the test split was evaluated once. B reproduced its published test values (gate 1e-10) before anything was written.
+
+**Test NLL per character** (mean ± SE over ten seeds; dev in brackets, slightly optimistic because dev chose the epochs):
+- B, Transformer (GPT-2), 23,604 parameters: **2.0439 ± 0.0014** (dev 2.0315)
+- F1, the Stage 2 recipe at the same size: **2.0316 ± 0.0012** (dev 2.0219)
+- F2, 8 × 70, RMSNorm + SwiGLU + RoPE, EMA, 476,280 parameters: **1.9333 ± 0.0008** (dev 1.9290)
+- E, ensemble of the ten F2 models: **1.9027** (dev 1.8973)
+- KN, Kneser-Ney order 5: **2.0216** (dev 2.0203)
+
+**Primary comparisons** (paired by seed; Holm at α = 0.025 one-sided, against an improvement of more than 0.01):
+- **C1, F2 − B: −0.1106,** 95% CI −0.1142 to −0.1070, all ten seeds; Holm p = 3e-13. **An improvement of more than 0.01 is established.** This is the study's headline.
+- **C2, F1 − B: −0.0123,** 95% CI −0.0170 to −0.0076, all ten seeds; Holm p = 0.145. F1 is clearly better than B (the interval excludes 0), but **an improvement of more than 0.01 is not established**: the interval reaches −0.0076. So the recipe alone gains about the smallest effect of interest, and the test cannot place it beyond it.
+
+**Secondary results** (descriptive, uncorrected):
+- **S1, E − the mean single F2 model:** −0.0306 (95% bootstrap CI over test names −0.0320 to −0.0293).
+- **S2, KN − B:** −0.0223 (−0.0322 to −0.0124): the count-based model beats the published Transformer, as it did on inner-val in Stage 1.
+- **S2, KN − F2:** +0.0882 (+0.0793 to +0.0972).
+- **S3, F1 with EMA − F1:** −0.0013 ± 0.0002. EMA is nearly irrelevant at 1 × 42; at 8 × 70 the EMA weights beat the raw ones by about 0.027 on dev.
+- **S4, F2 − F1:** −0.0982 ± 0.0016. That is the gain from capacity, architecture and EMA together; Stage 7 separates them.
+- **The tokenization finalist against F2:** dropped, because no tokenizer qualified in Stage 5.
+
+**Against the predictions written before any run:**
+- C1, F2 beats B by 0.08–0.12: **held** (0.111).
+- C2, F1 beats B by 0.01–0.03, with the hypothesis holding narrowly: **not held.** The point estimate, 0.012, lies in the range, but the hypothesis was not established. The summary's automatic check looks only at the range and marks it held; this note records the hypothesis part.
+- S1, the ensemble gains 0.01–0.03: **not held,** narrowly (0.031).
+- S2, KN beats B by 0.005–0.02: **not held** (0.022); KN is worse than F2 by 0.08–0.11: **held** (0.088).
+
+**Budget:** Stage 6 used 5.88 of its 7.6 CPU-hours. In total, 29.5 of the study's 45 have been used, 1.5 of them from the reserve.
+
+## Stage 7: attribution, loss breakdowns and samples
+
+Run on the author's Mac, following `STAGE7_SPEC.md`. Everything here is exploratory: on dev, or descriptive on test from the values Stage 6 stored. No model was evaluated on test again.
+
+### Attribution (dev, seeds 0–2)
+
+Three new arms, trained on the full training split like F1 and F2:
+- **A1:** 8 × 70 with the old architecture;
+- **A2:** 1 × 42 with the new architecture and EMA;
+- **A3:** 8 × 70 with the new architecture and the baseline's plain-SGD recipe. It trained normally (1.976); it did not diverge.
+
+The total gain of F2 over B on these seeds is **0.104 ± 0.001**. A gain is how much lower the dev NLL is with the part; mean ± SE over three seeds.
+
+| Part | Forward path (added in order) | Reverse path (removed from F2) | Difference |
+|---|---:|---:|---:|
+| Recipe | 0.008 ± 0.004 (B → F1) | 0.048 ± 0.001 (A3) | +0.040 |
+| Size | 0.071 ± 0.005 (F1 → A1, raw) | 0.095 ± 0.001 (A2) | +0.025 |
+| Architecture | −0.003 ± 0.002 (A1 → F2, raw) | 0.011 ± 0.002 (A1, EMA) | +0.014 |
+| EMA | 0.028 ± 0.0005 | 0.028 ± 0.0005 | 0 by construction (same two points) |
+
+The forward steps add up to the total. The reverse contributions add up to more (0.182), because the parts interact: each part is worth more in the company of the others.
+- **The recipe matters at 8 × 70, hardly at 1 × 42.** At the baseline's size, AdamW, the cosine schedule and dropout gain 0.008. In the final model, plain SGD costs 0.048. The large model needs the modern recipe far more than the small one.
+- **Size gains more once the other parts are in place:** 0.071 from F1, 0.095 measured from the final model. At 1 × 42, the new architecture with EMA (A2, 2.0231) is no better than F1 (2.0230). So at the small size these parts do nothing, and at the large size they add.
+- **The architecture helps only with EMA,** as Stage 4 found on inner-val. On raw weights it costs 0.003; with EMA it gains 0.011.
+- **EMA is the largest single refinement (0.028),** and it is measured on the same two points in both paths.
+
+The part with the largest contribution on either path is size (0.071–0.095). The recipe is the most order-dependent: 0.008 or 0.048.
+
+### Where the gain lands (F2 − B, dev, seeds 0–9, SE clustered by name)
+
+**By position** (characters already read): the gain grows with the context available.
+- Position 0: −0.005 ± 0.001.
+- Position 1: −0.017 ± 0.002.
+- Position 2: −0.039 ± 0.004.
+- Position 3: −0.097 ± 0.009.
+- Positions 4–8: −0.17 to −0.19.
+- Position 9 and later: −0.29 ± 0.05.
+
+F2 is better at every position, on all ten seeds.
+
+**By name length:** F2 gains on long names and loses on the shortest.
+- Length 3 (52 names): **+0.064 ± 0.021,** F2 worse.
+- Length 4: +0.001 ± 0.010.
+- Length 5: −0.028 ± 0.005.
+- Length 6: −0.077 ± 0.005.
+- Lengths 7–9: −0.13 to −0.26.
+- Length 10 and longer: −0.32 ± 0.03.
+- Length 2 (8 names): +0.43, too few names to interpret.
+
+**Test agrees** (descriptive, seed SE): length 3 +0.047 ± 0.013 (74 names), length 4 +0.008, then −0.043 at length 5 down to −0.321 at 10 and longer. Short names are a small share of the data, so F2 still wins overall, but on them B is better.
+
+**By how often the target's 8-character context occurs in training** (the WaveNet study's categories; terciles of the seen counts defined on dev):
+- Unseen: −0.194 ± 0.009.
+- Seen 1–17 times: −0.172 ± 0.009.
+- Seen 18–999 times: −0.049 ± 0.004.
+- Seen 1,000 times or more: −0.009 ± 0.001.
+
+**What this shows:** the gain sits where the context is long and rare. It does not come from frequent, memorisable contexts, where both models already do equally well. That is the profile of better generalisation from long contexts, which is what the extra depth and width should buy. **Not tested:** why F2 loses on 3-letter names. One reading is that it puts less probability on ending a name that early. The breakdown by position cannot separate that from the first letters.
+
+### Samples (seed 0, 1,000 names each, temperature 1)
+
+| Model | Not in training | Of those, found in dev or test | Mean length |
+|---|---:|---:|---:|
+| B | 83.4% | 3.8% | 6.13 |
+| F1 | 82.2% | 3.6% | 6.12 |
+| F2 | 67.3% | 7.1% | 6.21 |
+
+The training names average 6.12 letters; every sample ended with EOS.
+- **F2 reproduces training names twice as often** as B (32.7% against 16.6%).
+- **Of its new names, F2 hits real held-out names twice as often** (7.1% against 3.8%).
+
+Both are what a model closer to the true distribution of names would do, and they fit F2's lower NLL. The first could also partly be memorisation; the second cannot, because the model never saw dev or test. The first 20 names of each model are in `results/experiments/recipe_capacity_study/stage7_analysis/samples.json`.
+- B: malonii, jonthiry, snailya, cailia, odev, aziyah, marayah, keala, dameson, kaoi …
+- F2: ma, jalilah, snigg, cassin, oda, azett, maia, keavi, dakeylah, kamyl …
+
+**Budget:** Stage 7 used 3.01 of its 4.0 CPU-hours. **The study used 32.5 of its 45 CPU-hours in total, 1.5 of them from the reserve; 10.4 of the reserve were never needed.**

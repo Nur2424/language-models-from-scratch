@@ -1,0 +1,38 @@
+{
+  "data": {
+    "inner_seed": null,
+    "selection": "dev",
+    "selection_names": 3196,
+    "selection_sha256": "34c52662522db31d9a7c7f962955ce6f2cd704bc4c41609463ed4003de09d624",
+    "selection_targets": 22801,
+    "split_seed": 42,
+    "train_names": 25640,
+    "train_sha256": "30fa8497368f27e62ba3230db2ef18250af94264826eb53e035b1b03a4bdf791",
+    "train_targets": 182666,
+    "view": "confirmation"
+  },
+  "model": {
+    "d_model": 42,
+    "dropout": 0.1,
+    "ffn": "gelu",
+    "max_len": 16,
+    "norm": "layernorm",
+    "num_heads": 3,
+    "num_layers": 1,
+    "positions": "learned"
+  },
+  "recipe": {
+    "batch_size": 64,
+    "clip_norm": 1.0,
+    "decay_embedding": true,
+    "ema_decay": 0.999,
+    "epochs": 60,
+    "final_lr_fraction": 0.1,
+    "lr": 0.002,
+    "optimizer": "adamw",
+    "schedule": "warmup_cosine",
+    "warmup_fraction": 0.02,
+    "weight_decay": 0.0
+  },
+  "seed": 1
+}

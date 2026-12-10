@@ -1,0 +1,24 @@
+{
+  "model": {
+    "d_model": 98,
+    "num_layers": 4,
+    "num_heads": 7,
+    "max_len": 16,
+    "norm": "layernorm",
+    "ffn": "gelu",
+    "positions": "learned",
+    "dropout": 0.3
+  },
+  "recipe": {
+    "optimizer": "adamw",
+    "lr": 0.004,
+    "schedule": "warmup_cosine",
+    "weight_decay": 0.0,
+    "decay_embedding": true,
+    "batch_size": 64,
+    "epochs": 60,
+    "clip_norm": 1.0,
+    "warmup_fraction": 0.02,
+    "final_lr_fraction": 0.1
+  }
+}

@@ -20,6 +20,8 @@ venv/
 PROJECT_RESEARCH_RECORD.md
 RESEARCH_PROJECT_HANDOFF.md
 TRANSFORMER_PART1_STUDY_PLAN.md
+RECIPE_CAPACITY_STUDY_PLAN.md
+RECIPE_CAPACITY_STUDY_RECORD.md
 
 # Results: everything ignored except the small result files each study publishes
 results/*
@@ -42,3 +44,8 @@ results/experiments/rnn_study/L7_research/runs/*/*/research_diagnostics/raw/
 results/experiments/rnn_study/L5_gate/initial_statistics_raw.npz
 !results/experiments/transformer_study/
 results/experiments/transformer_study/**/.runner.lock
+!results/experiments/recipe_capacity_study/
+results/experiments/recipe_capacity_study/.runner.lock
+results/experiments/recipe_capacity_study/**/*.pt
+!results/experiments/recipe_capacity_study/stage6/*/seed_*/model_best.pt
+!results/experiments/recipe_capacity_study/stage6/*/seed_*/model_best_ema.pt

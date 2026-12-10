@@ -1,0 +1,17 @@
+{
+  "status": "completed",
+  "detail": null,
+  "completed_epochs": 60,
+  "best_epoch": 60,
+  "best_selection_nll": 2.0696513738591285,
+  "selection": "inner_val",
+  "train_nll_at_best": 2.0270708330399487,
+  "num_parameters": 23604,
+  "cpu_seconds": 219.60457399999996,
+  "wall_seconds": 227.43055620300584,
+  "torch": "2.10.0",
+  "threads": [
+    1,
+    1
+  ]
+}

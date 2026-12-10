@@ -1,0 +1,40 @@
+{
+  "stage": "stage5a_unigram_256",
+  "budget": "stage5",
+  "view": "search",
+  "seeds": [
+    200,
+    201
+  ],
+  "fractions": null,
+  "keep": null,
+  "file_sha256": "085118b95314ecd40291a0e50ebf4aa77ac21f797bb7767d1e51fb16cc21c94d",
+  "arms": {
+    "f5cce5c560b5": {
+      "model": {
+        "d_model": 70,
+        "num_layers": 2,
+        "num_heads": 5,
+        "max_len": 16,
+        "norm": "layernorm",
+        "ffn": "gelu",
+        "positions": "learned",
+        "dropout": 0.1
+      },
+      "recipe": {
+        "optimizer": "adamw",
+        "lr": 0.002,
+        "schedule": "warmup_cosine",
+        "weight_decay": 0.0,
+        "decay_embedding": true,
+        "batch_size": 64,
+        "epochs": 60,
+        "clip_norm": 1.0,
+        "warmup_fraction": 0.02,
+        "final_lr_fraction": 0.1,
+        "ema_decay": 0.999
+      }
+    }
+  },
+  "tokenizer": "unigram_256"
+}

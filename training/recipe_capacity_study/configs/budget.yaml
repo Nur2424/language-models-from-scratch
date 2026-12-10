@@ -9,6 +9,8 @@
 #  - stage4: 6.0 → 7.2, approved with STAGE4_SPEC.md §3 (2 seeds, 6 arms of 8 × 70).
 #  - stage5: 3.0 → 1.61, its actual use (Step B was not run); stage6: 6.0 → 7.6, approved with
 #    STAGE6_SPEC.md §7 (1.39 from Stage 5's unused share and 0.21 from the reserve).
+#  - stage6: 7.6 → 5.89, its actual use; stage7: 0.5 → 4.0, approved with STAGE7_SPEC.md §5
+#    (1.71 from Stage 6's unused share and 1.79 from the reserve).
 total_cpu_hours: 45.0
 stages:
   stage0: 0.5    # timing check of the final configurations
@@ -17,5 +19,5 @@ stages:
   stage3: 10.4   # capacity × regularisation (was 16.0)
   stage4: 7.2    # architectural refinements (was 6.0)
   stage5: 1.61   # tokenization (was 3.0)
-  stage6: 7.6    # confirmation (was 6.0)
-  stage7: 0.5    # attribution
+  stage6: 5.89   # confirmation (was 6.0, then 7.6)
+  stage7: 4.0    # attribution, breakdowns, samples (was 0.5)

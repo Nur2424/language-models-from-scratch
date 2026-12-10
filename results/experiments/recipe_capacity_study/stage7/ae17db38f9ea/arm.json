@@ -1,0 +1,25 @@
+{
+  "model": {
+    "d_model": 70,
+    "num_layers": 8,
+    "num_heads": 5,
+    "max_len": 16,
+    "norm": "rmsnorm",
+    "ffn": "swiglu",
+    "positions": "rope",
+    "dropout": 0.0
+  },
+  "recipe": {
+    "optimizer": "sgd",
+    "lr": 0.1,
+    "schedule": "constant",
+    "weight_decay": 0.0,
+    "decay_embedding": true,
+    "batch_size": 32,
+    "epochs": 48,
+    "clip_norm": null,
+    "warmup_fraction": 0.02,
+    "final_lr_fraction": 0.1,
+    "ema_decay": 0.999
+  }
+}

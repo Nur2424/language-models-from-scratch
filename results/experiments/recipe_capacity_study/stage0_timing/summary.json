@@ -1,0 +1,64 @@
+{
+  "stage": "stage0_timing",
+  "complete": true,
+  "rungs": [
+    [
+      {
+        "arm": "5a00ae08d866",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.159894095084488
+      },
+      {
+        "arm": "0f847a0ad08a",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.173741065005981
+      },
+      {
+        "arm": "ef9dbdfb2978",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.1876115672699177
+      },
+      {
+        "arm": "75eb7e60f605",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.1894548689818056
+      },
+      {
+        "arm": "e56c842e2c35",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.1914506947473757
+      },
+      {
+        "arm": "c21da7cd1387",
+        "epoch": 2,
+        "mean_best_selection_nll": 2.2323942427613224
+      }
+    ]
+  ],
+  "winner": "5a00ae08d866",
+  "winner_config": {
+    "model": {
+      "d_model": 70,
+      "num_layers": 2,
+      "num_heads": 5,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.0
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "constant",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 32,
+      "epochs": 2,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "cpu_hours": 0.05668182805555556
+}

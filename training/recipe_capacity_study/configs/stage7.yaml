@@ -1,0 +1,21 @@
+# Stage 7 (STAGE7_SPEC.md §1): the three new attribution arms, on the full training split, selected on
+# dev, seeds 0–2 (paired by number with B, F1 and F2). Every arm also evaluates EMA weights (0.999).
+#   A1: 8 × 70 with the old architecture (LayerNorm, GELU, learned positions), Stage 3's recipe with
+#       weight decay 0.1. Raw weights: the "+ size" step; EMA weights: the "− architecture" step.
+#   A2: 1 × 42 with the new architecture (RMSNorm, SwiGLU, RoPE), the Stage 2 recipe: "− size".
+#   A3: 8 × 70 with the new architecture, the baseline's recipe (plain SGD 0.1, constant, batch 32,
+#       no clipping, dropout 0, weight decay 0, 48 epochs): "− recipe". Not rerun if it diverges.
+stage: stage7
+budget: stage7
+view: confirmation
+seeds: [0, 1, 2]
+base:
+  model: {}
+  recipe: {ema_decay: 0.999}
+arms:
+  - model: {num_layers: 8, d_model: 70, num_heads: 5, dropout: 0.1}
+    recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.1, clip_norm: 1.0, batch_size: 64, epochs: 60}
+  - model: {num_layers: 1, d_model: 42, num_heads: 3, dropout: 0.1, norm: rmsnorm, ffn: swiglu, positions: rope}
+    recipe: {optimizer: adamw, lr: 0.002, schedule: warmup_cosine, weight_decay: 0.0, clip_norm: 1.0, batch_size: 64, epochs: 60}
+  - model: {num_layers: 8, d_model: 70, num_heads: 5, dropout: 0.0, norm: rmsnorm, ffn: swiglu, positions: rope}
+    recipe: {optimizer: sgd, lr: 0.1, schedule: constant, weight_decay: 0.0, clip_norm: null, batch_size: 32, epochs: 48}

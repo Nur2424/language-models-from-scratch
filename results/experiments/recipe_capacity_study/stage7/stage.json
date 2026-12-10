@@ -1,0 +1,90 @@
+{
+  "stage": "stage7",
+  "budget": "stage7",
+  "view": "confirmation",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "fractions": null,
+  "keep": null,
+  "file_sha256": "0cfed55867877d9215a5352cba6352ff3dd6de8131072f7d4ed34900de0765a1",
+  "arms": {
+    "006c4a307378": {
+      "model": {
+        "d_model": 70,
+        "num_layers": 8,
+        "num_heads": 5,
+        "max_len": 16,
+        "norm": "layernorm",
+        "ffn": "gelu",
+        "positions": "learned",
+        "dropout": 0.1
+      },
+      "recipe": {
+        "optimizer": "adamw",
+        "lr": 0.002,
+        "schedule": "warmup_cosine",
+        "weight_decay": 0.1,
+        "decay_embedding": true,
+        "batch_size": 64,
+        "epochs": 60,
+        "clip_norm": 1.0,
+        "warmup_fraction": 0.02,
+        "final_lr_fraction": 0.1,
+        "ema_decay": 0.999
+      }
+    },
+    "cb746e7f4dc3": {
+      "model": {
+        "d_model": 42,
+        "num_layers": 1,
+        "num_heads": 3,
+        "max_len": 16,
+        "norm": "rmsnorm",
+        "ffn": "swiglu",
+        "positions": "rope",
+        "dropout": 0.1
+      },
+      "recipe": {
+        "optimizer": "adamw",
+        "lr": 0.002,
+        "schedule": "warmup_cosine",
+        "weight_decay": 0.0,
+        "decay_embedding": true,
+        "batch_size": 64,
+        "epochs": 60,
+        "clip_norm": 1.0,
+        "warmup_fraction": 0.02,
+        "final_lr_fraction": 0.1,
+        "ema_decay": 0.999
+      }
+    },
+    "ae17db38f9ea": {
+      "model": {
+        "d_model": 70,
+        "num_layers": 8,
+        "num_heads": 5,
+        "max_len": 16,
+        "norm": "rmsnorm",
+        "ffn": "swiglu",
+        "positions": "rope",
+        "dropout": 0.0
+      },
+      "recipe": {
+        "optimizer": "sgd",
+        "lr": 0.1,
+        "schedule": "constant",
+        "weight_decay": 0.0,
+        "decay_embedding": true,
+        "batch_size": 32,
+        "epochs": 48,
+        "clip_norm": null,
+        "warmup_fraction": 0.02,
+        "final_lr_fraction": 0.1,
+        "ema_decay": 0.999
+      }
+    }
+  }
+}

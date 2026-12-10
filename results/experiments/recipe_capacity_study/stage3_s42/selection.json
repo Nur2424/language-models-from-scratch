@@ -1,0 +1,380 @@
+{
+  "ranking": [
+    {
+      "arm": "84f0a07420fa",
+      "eligible": true,
+      "score": 2.0162730097005843,
+      "per_seed": [
+        2.0140247282449675,
+        2.0185212911562016
+      ],
+      "se": 0.0022482814556170623,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.1
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.002,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "4ce4198811b7",
+      "eligible": true,
+      "score": 2.0206069509739404,
+      "per_seed": [
+        2.0192471959791067,
+        2.0219667059687736
+      ],
+      "se": 0.0013597549948334287,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.1
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.004,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "stage1d_100:9e49da9f12d9",
+      "eligible": false,
+      "score": 2.0391066142503167,
+      "per_seed": [
+        2.0393590551307557,
+        2.038854173369878
+      ],
+      "se": 0.0002524408804387423,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.0
+        },
+        "recipe": {
+          "optimizer": "sgd",
+          "lr": 0.1,
+          "schedule": "constant",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 32,
+          "epochs": 48,
+          "clip_norm": null,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "b5bf88f8186d",
+      "eligible": true,
+      "score": 2.051015356840304,
+      "per_seed": [
+        2.0504692223122953,
+        2.0515614913683127
+      ],
+      "se": 0.0005461345280086681,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.1
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "82a4bc284525",
+      "eligible": true,
+      "score": 2.09889453949601,
+      "per_seed": [
+        2.102955542157132,
+        2.0948335368348885
+      ],
+      "se": 0.00406100266112186,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.2
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.004,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "48fc27fe019f",
+      "eligible": true,
+      "score": 2.102818218383689,
+      "per_seed": [
+        2.1056019394539915,
+        2.1000344973133864
+      ],
+      "se": 0.002783721070302558,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.2
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.002,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "404f2ee7fbf6",
+      "eligible": true,
+      "score": 2.1163743656105627,
+      "per_seed": [
+        2.120465561069631,
+        2.1122831701514944
+      ],
+      "se": 0.004091195459068331,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.2
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "4dd1f3e38ef6",
+      "eligible": true,
+      "score": 2.126516260971977,
+      "per_seed": [
+        2.127262141524012,
+        2.125770380419942
+      ],
+      "se": 0.0007458805520350608,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.3
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.004,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "9be9b715bce5",
+      "eligible": true,
+      "score": 2.1329699970458815,
+      "per_seed": [
+        2.136451348194028,
+        2.1294886458977347
+      ],
+      "se": 0.0034813511481466275,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.3
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.002,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    },
+    {
+      "arm": "a2270f0621cf",
+      "eligible": true,
+      "score": 2.1435969817413905,
+      "per_seed": [
+        2.147672130012766,
+        2.139521833470015
+      ],
+      "se": 0.0040751482713754505,
+      "config": {
+        "model": {
+          "d_model": 42,
+          "num_layers": 1,
+          "num_heads": 3,
+          "max_len": 16,
+          "norm": "layernorm",
+          "ffn": "gelu",
+          "positions": "learned",
+          "dropout": 0.3
+        },
+        "recipe": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "schedule": "warmup_cosine",
+          "weight_decay": 0.0,
+          "decay_embedding": true,
+          "batch_size": 64,
+          "epochs": 60,
+          "clip_norm": 1.0,
+          "warmup_fraction": 0.02,
+          "final_lr_fraction": 0.1
+        }
+      }
+    }
+  ],
+  "lowest": "84f0a07420fa",
+  "margin": 0.0022482814556170623,
+  "near_tie": [
+    "84f0a07420fa"
+  ],
+  "winner": "84f0a07420fa",
+  "winner_score": 2.0162730097005843,
+  "winner_config": {
+    "model": {
+      "d_model": 42,
+      "num_layers": 1,
+      "num_heads": 3,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.1
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "warmup_cosine",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 64,
+      "epochs": 60,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "stage": "stage3_s42",
+  "include": [],
+  "reference": [
+    "stage1d_100"
+  ]
+}

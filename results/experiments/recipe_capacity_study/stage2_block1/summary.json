@@ -1,0 +1,74 @@
+{
+  "stage": "stage2_block1",
+  "complete": true,
+  "rungs": [
+    [
+      {
+        "arm": "fa5be85fb3b1",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0234636029617468
+      },
+      {
+        "arm": "90218aa1155d",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.023638048498265
+      },
+      {
+        "arm": "6d9835a49a44",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.025498213298617
+      },
+      {
+        "arm": "da1ab99fb13c",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.028072235728424
+      },
+      {
+        "arm": "ac3c3b189159",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0309720183642472
+      },
+      {
+        "arm": "9db50c1d51d6",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0316625827993144
+      },
+      {
+        "arm": "e8951d6b76ab",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0340675038725546
+      },
+      {
+        "arm": "d344d24b14a9",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0613314542905523
+      }
+    ]
+  ],
+  "winner": "fa5be85fb3b1",
+  "winner_config": {
+    "model": {
+      "d_model": 42,
+      "num_layers": 1,
+      "num_heads": 3,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.0
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "warmup_cosine",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 32,
+      "epochs": 60,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "cpu_hours": 0.7801535527777782
+}

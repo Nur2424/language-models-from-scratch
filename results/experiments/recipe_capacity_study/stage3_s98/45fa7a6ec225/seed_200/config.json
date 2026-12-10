@@ -1,0 +1,37 @@
+{
+  "data": {
+    "inner_seed": 3564611980,
+    "selection": "inner_val",
+    "selection_names": 2578,
+    "selection_sha256": "3fd13ca2b5943ce2767fdabcdd403fe7e271d1eaab1fcd092161b8973a3b37e1",
+    "selection_targets": 18369,
+    "split_seed": 42,
+    "train_names": 23062,
+    "train_sha256": "9947647f9a1992f151d1341d3494644917df33e4c141b0fe0fedb33e1c1a8c72",
+    "train_targets": 164297,
+    "view": "search"
+  },
+  "model": {
+    "d_model": 98,
+    "dropout": 0.2,
+    "ffn": "gelu",
+    "max_len": 16,
+    "norm": "layernorm",
+    "num_heads": 7,
+    "num_layers": 4,
+    "positions": "learned"
+  },
+  "recipe": {
+    "batch_size": 64,
+    "clip_norm": 1.0,
+    "decay_embedding": true,
+    "epochs": 60,
+    "final_lr_fraction": 0.1,
+    "lr": 0.004,
+    "optimizer": "adamw",
+    "schedule": "warmup_cosine",
+    "warmup_fraction": 0.02,
+    "weight_decay": 0.0
+  },
+  "seed": 200
+}

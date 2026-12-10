@@ -1,0 +1,90 @@
+{
+  "B": {
+    "shown": [
+      "malonii",
+      "jonthiry",
+      "snailya",
+      "cailia",
+      "odev",
+      "aziyah",
+      "marayah",
+      "keala",
+      "dameson",
+      "kaoi",
+      "jurete",
+      "nenai",
+      "som",
+      "milie",
+      "nolmin",
+      "vilyn",
+      "jovin",
+      "eladez",
+      "moir",
+      "melrye"
+    ],
+    "finished": 1000,
+    "novel_share": 0.834,
+    "novel_in_dev_or_test_share": 0.03836930455635491,
+    "mean_length": 6.131
+  },
+  "F1": {
+    "shown": [
+      "malazames",
+      "jannel",
+      "snath",
+      "caiana",
+      "odeliana",
+      "aziel",
+      "marvin",
+      "kenarso",
+      "damiah",
+      "kaodi",
+      "juri",
+      "nena",
+      "somi",
+      "milley",
+      "nolalene",
+      "ville",
+      "jovan",
+      "elrick",
+      "chaden",
+      "melay"
+    ],
+    "finished": 1000,
+    "novel_share": 0.822,
+    "novel_in_dev_or_test_share": 0.0364963503649635,
+    "mean_length": 6.121
+  },
+  "F2": {
+    "shown": [
+      "ma",
+      "jalilah",
+      "snigg",
+      "cassin",
+      "oda",
+      "azett",
+      "maia",
+      "keavi",
+      "dakeylah",
+      "kamyl",
+      "juoub",
+      "nerise",
+      "soneiah",
+      "mikiyah",
+      "novalin",
+      "vilisha",
+      "joli",
+      "eliana",
+      "christ",
+      "meiker"
+    ],
+    "finished": 1000,
+    "novel_share": 0.673,
+    "novel_in_dev_or_test_share": 0.0713224368499257,
+    "mean_length": 6.206
+  },
+  "reference": {
+    "mean_length_train": 6.124258970358814,
+    "seed": 7
+  }
+}

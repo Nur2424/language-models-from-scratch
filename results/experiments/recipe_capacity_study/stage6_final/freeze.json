@@ -1,0 +1,236 @@
+{
+ "checkpoints": {
+  "B": [
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_0/model_best.pt",
+    "sha256": "2d9a4134bca419ee1a87bc3527fe91e5b79fb24a7a0682780e642a198020181b"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_1/model_best.pt",
+    "sha256": "3aadbb9c5ffbef6f2e4535f3df0e2418696939e57cd1aad9b226ed4a9208bf7f"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_2/model_best.pt",
+    "sha256": "a21b9554be7f1c512a61acb9291d8e6afbdd0cde97ca3287a5ae28b6ffc6fb92"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_3/model_best.pt",
+    "sha256": "d1cc4ced901d85c12bb7c7bd5cddd98352905492ddae3c4a9d15b8860b77132f"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_4/model_best.pt",
+    "sha256": "018e5698ceb3ea329a0979b0cc83b878d24e803abcc12dc999c15a228f027d69"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_5/model_best.pt",
+    "sha256": "83171e8496b76f304772a37edb8c7d43b5d7683b59b75afc8f7fdc93aea60232"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_6/model_best.pt",
+    "sha256": "3e8adb1bcb2a6109b7bd9f6c030c2562d7b699e3924eb06b9d7720fa7b401dd8"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_7/model_best.pt",
+    "sha256": "93f133323a2278593e3817467281be5d201a71dc728bc96952578e3d9a35df1c"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_8/model_best.pt",
+    "sha256": "83ad459f766e473058865552fd7a87244e92348c22c5909a5f7c21e2a7dbb97d"
+   },
+   {
+    "path": "results/experiments/transformer_study/final/gpt2_style/seed_9/model_best.pt",
+    "sha256": "d2616d04814b83b1e5f4768b409762f064210b404462d9b3f6f7c90d18e11dc4"
+   }
+  ],
+  "F1": [
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_0/model_best.pt",
+    "sha256": "a77f7b62ff49f70289796e19a898cde7c27001143f935d67e4996eff9173a9de"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_1/model_best.pt",
+    "sha256": "9984f908478a098e963aa8e163a9e56a8b3e0fee975317289e346eade236c1b3"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_2/model_best.pt",
+    "sha256": "714805f2212125697ccabb38af74464aa670c6c668e894695a5eeb70a2e94a05"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_3/model_best.pt",
+    "sha256": "cd0f67bfee6a98ea463bd1448b80204167d1b04cc23083ff0e519d89125d5639"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_4/model_best.pt",
+    "sha256": "ba26479b98f0c7259a794c32c390c67aebb7970393349db24400f1333c0132e5"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_5/model_best.pt",
+    "sha256": "d7baf1f9068a713f5f36be6faec3c15aa16d76ad7da9abf0354b252833a2184b"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_6/model_best.pt",
+    "sha256": "330a8267b9940f5634de883617c6fa72bcaeb96c0454b519cde6b59f3420e864"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_7/model_best.pt",
+    "sha256": "e56161db1cdb366d07a78f7c73746f5668a7c63d26133b0d35e9db7bae624b5d"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_8/model_best.pt",
+    "sha256": "d0d9785e690621020773816b85466734d0c3cb011d5210e21e6cb86696e1378d"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_9/model_best.pt",
+    "sha256": "7f382e565ba766b951e9a57d5c507a83af61685f76d1c70bcb8d7ca11a1a65b1"
+   }
+  ],
+  "F1_ema": [
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_0/model_best_ema.pt",
+    "sha256": "a45d2c2914d4608ee475995762a80112371eaacbd0019366c514d32a44ba1e94"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_1/model_best_ema.pt",
+    "sha256": "5874cdcb94d97c0099067af34027d7c5b198a0840e8b15cbd33ac80e62c9ce41"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_2/model_best_ema.pt",
+    "sha256": "e2f649c3c474dc24d84b9ca522a8a327c741b2575bd80ae169a159b50827e298"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_3/model_best_ema.pt",
+    "sha256": "3238c4918ac68ade4d30d42f6086f9ffe33254b5c90fa70a755260daec927e6d"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_4/model_best_ema.pt",
+    "sha256": "bbb7727448b70f745f9b13bac2c30dd37a609e59c212da356d629f116503c57b"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_5/model_best_ema.pt",
+    "sha256": "ce41abe4fb143304f7af3c2c96e28f5ebdf8f768dd6aeab1cb3869cd35c87879"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_6/model_best_ema.pt",
+    "sha256": "9837c2e96b424caaf405199d81ad5f8c7f420a9f63f96e87462681220ba011b4"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_7/model_best_ema.pt",
+    "sha256": "1d9cdd4afd12e3719c3d7788823037624e54efcb01cbe1f35546742df28975da"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_8/model_best_ema.pt",
+    "sha256": "9622db82e123628821ce56fff539f63e46d010115f9a74bd710d44359d11309b"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/12a940fe2a9a/seed_9/model_best_ema.pt",
+    "sha256": "1fb200825989576221578d872b9cc16e2a0222ba4a24e76905073b3992d50a71"
+   }
+  ],
+  "F2": [
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_0/model_best_ema.pt",
+    "sha256": "5a09b2bef2251edcf2a44392ea6639d3c19411646da65e41c0920a6516f756f2"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_1/model_best_ema.pt",
+    "sha256": "c1193e8115b6caefcc04d0b493fdb0e4c14f46f1a5aae7b5635401e1e8c97657"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_2/model_best_ema.pt",
+    "sha256": "c20a5b67d08895e98e827776cfa1db9c29be31fa72ed63a1a1dd2fd666832cba"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_3/model_best_ema.pt",
+    "sha256": "cfa34d59e466b191bb4dfd71749bed8a348c94bcc494115a49e6d77e9c01a94a"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_4/model_best_ema.pt",
+    "sha256": "a9582196728b5936eb1ffcd69dbae67ef7314e5e6243ce9c4d241c3eec1c47d2"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_5/model_best_ema.pt",
+    "sha256": "1fd2ac0b796a2c7ceb9a6a1c002b0572cea41e0fc493dbb88b82afe69107570f"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_6/model_best_ema.pt",
+    "sha256": "81fdc61903996b068fdc5a252a78939195b970cc32af6883358653d1ab73f609"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_7/model_best_ema.pt",
+    "sha256": "737b558521784f7b9fc05688f5c479517285bc89f6d52571d3dc30b605ed5f72"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_8/model_best_ema.pt",
+    "sha256": "5c7f78a7632a548a6a91d120da2b309cd4f02353aa16f81db25af4929853e19e"
+   },
+   {
+    "path": "results/experiments/recipe_capacity_study/stage6/19b98b775a7e/seed_9/model_best_ema.pt",
+    "sha256": "cf5abceab72741a3b1dea484c006a52063844ae6f521b64d6e86572e90114681"
+   }
+  ]
+ },
+ "code_sha256": {
+  "models/attention/transformer.py": "7894c829efe9b8a35db6642ee66dde473a49732a66863df27797d0bb1f48ad1a",
+  "models/attention/transformer_v2.py": "c4018633bda9413450d1a4133f43498983dab4a2284e0890ff1f693dc7cc5e86",
+  "models/statistical/kneser_ney.py": "e681b9861df28d81303bfc9645547b850d80bf1b2a8e9422019c5d990353e170",
+  "training/recipe_capacity_study/evaluation.py": "abdf9f0dcab240a0bd1f2f61958a262e01c5a74cd4c68ea1955b59aeaa151d72",
+  "training/recipe_capacity_study/recipe.py": "849c5737ffc8ec0480f47462eed8bcfc72b8bb75d43bab64c408e771bd6cfe88",
+  "training/recipe_capacity_study/splits.py": "17e8c5afa33eed2397747b6af353fa034490a4da2efa7bdfffb7065a289bbff2",
+  "training/recipe_capacity_study/stage6.py": "79fefc4b640164f84f977b7a513e91803bdcba62115b2063dd31f4328a562dfd",
+  "utils/checkpoint.py": "8990ba704469b353e4e0063fb5121e972dd525ba945948e12bedec7c00a50a31",
+  "utils/data.py": "0c2893d21f7ae61a7b322682a379f3814e5aafb4a53ddefc13ac23e92badd61d",
+  "utils/vocabulary.py": "a72b88a357a76cf30202cd2c4e92256a876a80211d0e90ef8b9acd6298d97e81"
+ },
+ "kneser_ney": {
+  "counts_sha256": "41d1a64d0f2b5675836b72ff1229e964a710889cad108379fcc41836e0d51be8",
+  "dev": 2.020339310575421,
+  "fingerprint": {
+   "discounts": [
+    [
+     0.5,
+     1.0,
+     1.5
+    ],
+    [
+     0.49411764705882344,
+     0.8968536251709986,
+     0.591176470588235
+    ],
+    [
+     0.48797071129707115,
+     1.0893539432688981,
+     1.5929777191499885
+    ],
+    [
+     0.6231555051078319,
+     1.1357756941995887,
+     1.495953285122173
+    ],
+    [
+     0.6028340682752811,
+     1.2062985583112127,
+     1.6202331103602718
+    ]
+   ],
+   "fallback": [
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "names_sha256": "30fa8497368f27e62ba3230db2ef18250af94264826eb53e035b1b03a4bdf791",
+   "ngrams_per_order": [
+    27,
+    617,
+    5760,
+    22516,
+    44021
+   ],
+   "order": 5
+  },
+  "order": 5
+ },
+ "published_result_sha256": "deb21f824533e58153f5f3869bcc3ec7a5e8e1006abb1748edd9b0a6a4d1ce6c",
+ "spec_sha256": "7fa68751e467f52f42f2299d38154c178d2d98a1de6f248ebafc8dc37eb3923c"
+}

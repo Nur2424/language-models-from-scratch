@@ -1,0 +1,82 @@
+{
+  "bpe_64": [
+    {
+      "seed": "seed_200",
+      "canonical": 1.9738179524855282,
+      "nll": 1.9712605102638474,
+      "max_segmentations": 48,
+      "mean_segmentations": 4.904189294026377
+    },
+    {
+      "seed": "seed_201",
+      "canonical": 1.97487453468405,
+      "nll": 1.9721227141100026,
+      "max_segmentations": 48,
+      "mean_segmentations": 4.904189294026377
+    }
+  ],
+  "bpe_128": [
+    {
+      "seed": "seed_200",
+      "canonical": 1.9826102932400402,
+      "nll": 1.9738960610034024,
+      "max_segmentations": 88,
+      "mean_segmentations": 9.694724592707525
+    },
+    {
+      "seed": "seed_201",
+      "canonical": 1.9858187358931083,
+      "nll": 1.9771290243386457,
+      "max_segmentations": 88,
+      "mean_segmentations": 9.694724592707525
+    }
+  ],
+  "bpe_256": [
+    {
+      "seed": "seed_200",
+      "canonical": 2.003444473517706,
+      "nll": 1.9871989879406664,
+      "max_segmentations": 160,
+      "mean_segmentations": 14.374709076803724
+    },
+    {
+      "seed": "seed_201",
+      "canonical": 1.9982889578138892,
+      "nll": 1.982214756710804,
+      "max_segmentations": 160,
+      "mean_segmentations": 14.374709076803724
+    }
+  ],
+  "unigram_128": [
+    {
+      "seed": "seed_200",
+      "canonical": 1.9794928575379451,
+      "nll": 1.9722831680490962,
+      "max_segmentations": 66,
+      "mean_segmentations": 6.3622963537626065
+    },
+    {
+      "seed": "seed_201",
+      "canonical": 1.9807344124616746,
+      "nll": 1.973015634487717,
+      "max_segmentations": 66,
+      "mean_segmentations": 6.3622963537626065
+    }
+  ],
+  "unigram_256": [
+    {
+      "seed": "seed_200",
+      "canonical": 2.004282289889333,
+      "nll": 1.98514398236426,
+      "max_segmentations": 128,
+      "mean_segmentations": 10.092707525213344
+    },
+    {
+      "seed": "seed_201",
+      "canonical": 1.9992273300848953,
+      "nll": 1.9799789766232336,
+      "max_segmentations": 128,
+      "mean_segmentations": 10.092707525213344
+    }
+  ]
+}

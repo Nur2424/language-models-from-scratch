@@ -1,0 +1,54 @@
+{
+  "stage": "stage2_check",
+  "complete": true,
+  "rungs": [
+    [
+      {
+        "arm": "84f0a07420fa",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0162730097005843
+      },
+      {
+        "arm": "25da4642f0b4",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0211673155204957
+      },
+      {
+        "arm": "b5bf88f8186d",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.0295581816642914
+      },
+      {
+        "arm": "6579b28b1bfb",
+        "epoch": 60,
+        "mean_best_selection_nll": 2.057314213899069
+      }
+    ]
+  ],
+  "winner": "84f0a07420fa",
+  "winner_config": {
+    "model": {
+      "d_model": 42,
+      "num_layers": 1,
+      "num_heads": 3,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.1
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "warmup_cosine",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 64,
+      "epochs": 60,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "cpu_hours": 0.3840841486111113
+}

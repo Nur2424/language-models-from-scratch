@@ -1,0 +1,108 @@
+{
+  "stage": "stage3_s70",
+  "complete": true,
+  "rungs": [
+    [
+      {
+        "arm": "c715a30cfeb8",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.0259310876351098
+      },
+      {
+        "arm": "b0ed0af80eec",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.026198627465246
+      },
+      {
+        "arm": "db51b782934d",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.0331777551057058
+      },
+      {
+        "arm": "833807dd5f62",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.045352246115189
+      },
+      {
+        "arm": "bd6b155308fb",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.0499739511779094
+      },
+      {
+        "arm": "336b52652424",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.053361777662325
+      },
+      {
+        "arm": "243b191d3143",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.076024235560636
+      },
+      {
+        "arm": "f3457c428a3e",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.0782755591819884
+      },
+      {
+        "arm": "b4458cab0765",
+        "epoch": 15,
+        "mean_best_selection_nll": 2.0796285945375024
+      }
+    ],
+    [
+      {
+        "arm": "b0ed0af80eec",
+        "epoch": 30,
+        "mean_best_selection_nll": 1.9831441124777833
+      },
+      {
+        "arm": "c715a30cfeb8",
+        "epoch": 30,
+        "mean_best_selection_nll": 1.9838313081513006
+      },
+      {
+        "arm": "db51b782934d",
+        "epoch": 30,
+        "mean_best_selection_nll": 1.9891125888413579
+      }
+    ],
+    [
+      {
+        "arm": "c715a30cfeb8",
+        "epoch": 60,
+        "mean_best_selection_nll": 1.9694836191412506
+      },
+      {
+        "arm": "b0ed0af80eec",
+        "epoch": 60,
+        "mean_best_selection_nll": 1.9701920487973466
+      }
+    ]
+  ],
+  "winner": "c715a30cfeb8",
+  "winner_config": {
+    "model": {
+      "d_model": 70,
+      "num_layers": 2,
+      "num_heads": 5,
+      "max_len": 16,
+      "norm": "layernorm",
+      "ffn": "gelu",
+      "positions": "learned",
+      "dropout": 0.1
+    },
+    "recipe": {
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "schedule": "warmup_cosine",
+      "weight_decay": 0.0,
+      "decay_embedding": true,
+      "batch_size": 64,
+      "epochs": 60,
+      "clip_norm": 1.0,
+      "warmup_fraction": 0.02,
+      "final_lr_fraction": 0.1
+    }
+  },
+  "cpu_hours": 1.394058808611111
+}

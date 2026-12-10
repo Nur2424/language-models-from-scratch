@@ -1,0 +1,39 @@
+{
+  "stage": "stage1d_50",
+  "budget": "stage1",
+  "view": "search",
+  "seeds": [
+    200,
+    201
+  ],
+  "fractions": null,
+  "keep": null,
+  "file_sha256": "2d3cfb34e778cbdb726a9f9fbe98d137fe16da4cdb0624674a0ace6cd36529e2",
+  "arms": {
+    "8497c9ac5ca1": {
+      "model": {
+        "d_model": 42,
+        "num_layers": 1,
+        "num_heads": 3,
+        "max_len": 16,
+        "norm": "layernorm",
+        "ffn": "gelu",
+        "positions": "learned",
+        "dropout": 0.0
+      },
+      "recipe": {
+        "optimizer": "sgd",
+        "lr": 0.1,
+        "schedule": "constant",
+        "weight_decay": 0.0,
+        "decay_embedding": true,
+        "batch_size": 32,
+        "epochs": 96,
+        "clip_norm": null,
+        "warmup_fraction": 0.02,
+        "final_lr_fraction": 0.1
+      }
+    }
+  },
+  "train_fraction": 0.5
+}

@@ -1,0 +1,34 @@
+{
+  "total_cpu_hours": 45.0,
+  "shares": {
+    "stage0": 0.5,
+    "stage1": 0.5,
+    "stage2": 3.0,
+    "stage3": 10.4,
+    "stage4": 7.2,
+    "stage5": 1.61,
+    "stage6": 5.89,
+    "stage7": 4.0
+  },
+  "used_cpu_hours": {
+    "stage0": 0.05668182805555556,
+    "stage1": 0.1872972211111111,
+    "stage2": 2.6577040361111113,
+    "stage3": 10.401666349722223,
+    "stage4": 8.70015700666667,
+    "stage5": 1.600414223888889,
+    "stage6": 5.884591656666668,
+    "stage7": 3.0109808788888888
+  },
+  "reserve_cpu_hours": 11.899999999999999,
+  "reserve_used_cpu_hours": 1.5018233563888925,
+  "reserve_left_cpu_hours": 10.398176643611105,
+  "total_used_cpu_hours": 32.499493201111115,
+  "reserve_uses": [
+    {
+      "stage": "stage4_base_ema",
+      "budget": "stage4",
+      "reason": "Stage 4 amendment: base architecture with EMA (STAGE4_SPEC.md \u00a77)"
+    }
+  ]
+}

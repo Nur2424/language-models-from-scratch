@@ -1,0 +1,19 @@
+{
+  "status": "failed_diverged",
+  "detail": "train NLL 3.6622 > ln 27 at epoch 1",
+  "completed_epochs": 1,
+  "best_epoch": 1,
+  "best_selection_nll": 3.289684044128226,
+  "selection": "inner_val",
+  "train_nll_at_best": null,
+  "num_parameters": 129640,
+  "cpu_seconds": 7.404717,
+  "wall_seconds": 7.418795042001875,
+  "torch": "2.10.0",
+  "threads": [
+    1,
+    1
+  ],
+  "best_ema_selection_nll": 4.182849765228651,
+  "best_ema_epoch": 1
+}
