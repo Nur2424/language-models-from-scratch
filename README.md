@@ -1,6 +1,6 @@
 # Language Models From Scratch
 
-Character-level language models, from a counting bigram to two Transformer designs, each implemented in PyTorch from its specification and studied in a controlled experiment. Every step asks what the architectural change actually buys, and answers with predeclared comparisons, ten paired seeds, a declared smallest effect of interest and a test split used once.
+Character-level language models, from a counting bigram to Transformers, each implemented in PyTorch from its specification and studied in a controlled experiment. Every step asks what the architectural change actually buys, and answers with predeclared comparisons, ten paired seeds, a declared smallest effect of interest and a test split used once.
 
 The models of the first stages follow Andrej Karpathy's makemore lectures. The recurrent and attention models, the six studies and the methodology go beyond them ([what comes from where](#foundation-and-what-this-repository-adds)). The headline result: at about 23k parameters and under one training protocol, a GPT-2-style Transformer beats a vanilla RNN and a WaveNet-style tree by about 0.02 nats per character on every seed, but not by reaching further back. Its lead lies in the first eight characters of a name, which the tree also sees in full.
 
@@ -77,17 +77,17 @@ Within the MLP study, going from 3 to 8 characters of context lowers dev NLL by 
 ## How the evidence was produced
 
 - **Specified before implemented.** Each model has a specification (architecture, mathematics, initialisation, diagnostics, tests) written from [a common template](MODEL_SPECIFICATION_TEMPLATE.md) and approved before any code.
-- **Predeclared.** Questions, hypotheses, primary comparisons, the smallest effect of interest (0.01 nats) and decision rules are fixed before the runs. Decisions up to the RNN study are logged with their rationale in [`DECISIONS.md`](DECISIONS.md); the Transformer study records its decisions in [its report](results/experiments/transformer_study/REPORT.md#3-configuration).
+- **Predeclared.** Questions, hypotheses, primary comparisons, the smallest effect of interest (0.01 nats) and decision rules are fixed before the runs. Decisions up to the RNN study are logged with their rationale in [`DECISIONS.md`](DECISIONS.md); the Transformer study records its decisions in [its report](results/experiments/transformer_study/REPORT.md#3-configuration), and the recipe and capacity study in its [stage specifications](training/recipe_capacity_study/), approved before each stage ran.
 - **Selection never touches test data.** Learning rates, shapes and epoch budgets are chosen by pilots on separate seeds and dev data.
-- **Paired designs.** Every arm of a study sees the same batches for the same seed, so comparisons are differences within seed pairs.
+- **Paired designs.** Every arm of a study sees the same batches for the same seed, so comparisons are differences within seed pairs. The one exception is the recipe and capacity study's comparison with the published Transformer, whose runs share seed numbers but not batches; there the pairing is nominal, as its report states.
 - **Uncertainty that matches the question.** 95% intervals over seeds for test results; Holm correction within each predeclared family; equivalence by two one-sided tests; standard errors clustered by name for per-character analyses.
-- **The test split is evaluated once,** by a script that refuses to run twice; in the WaveNet, RNN and Transformer studies only after the checkpoints and code are frozen by hash.
+- **The test split is evaluated once,** by a script that refuses to run twice; in the WaveNet, RNN, Transformer and recipe and capacity studies only after the checkpoints and code are frozen by hash. The recipe and capacity study also pre-registered its confirmation by hash before any confirmation run.
 - **Negative results are reported as declared.** A failed equivalence test, a refuted position hypothesis and a confounded diagnostic stay in the reports as they were found, with any reinterpretation stated separately.
 
 ## Engineering
 
-- **Hand-written recurrence and attention.** The RNN and both Transformers are written out on PyTorch tensors and autograd: the recurrence, causal multi-head attention, LayerNorm, GELU and positional encodings. `nn.RNN`, `nn.Transformer`, `nn.MultiheadAttention`, `nn.LayerNorm` and `nn.Linear` are not used in them. The MLPs and the tree are built from standard `nn.Embedding`, `nn.Linear` and BatchNorm layers.
-- **Independent verification.** Separately written reference implementations check the tree, the RNN and both Transformers; the Transformers agree with their float64 reference to 1e-12. The RNN study also passed 38 of 38 planted defects (mutation testing).
+- **Hand-written recurrence and attention.** The RNN and the Transformers are written out on PyTorch tensors and autograd: the recurrence, causal multi-head attention, LayerNorm, GELU and positional encodings, and in Model 03 also RMSNorm, SwiGLU and rotary positions. `nn.RNN`, `nn.Transformer`, `nn.MultiheadAttention`, `nn.LayerNorm` and `nn.Linear` are not used in them. The MLPs and the tree are built from standard `nn.Embedding`, `nn.Linear` and BatchNorm layers.
+- **Independent verification.** Separately written reference implementations check the tree, the RNN, the three Transformers and the Kneser-Ney model; the Transformers agree with their float64 references to 1e-12. The RNN study also passed 38 of 38 planted defects (mutation testing).
 - **Reproducible runs.** Seeded, deterministic training with separate random streams for initialisation and data order; repeated runs of the same seed were checked to be bit-identical by parameter hash. The WaveNet and RNN study drivers refuse to run if any pinned file has changed.
 - **One shared infrastructure** for data and splits, batching, metrics, checkpoints, run records and diagnostics ([`utils/`](utils/)), and **more than 2,000 tests** in [`tests/`](tests/).
 - **Laptop scale.** Everything runs on a laptop CPU.
@@ -144,10 +144,21 @@ data/        the dataset and its provenance
 - Elman (1990), [Finding Structure in Time](https://doi.org/10.1207/s15516709cog1402_1): the recurrent architecture of the RNN.
 - Vaswani et al. (2017), [Attention Is All You Need](https://arxiv.org/abs/1706.03762): Transformer (2017), with sinusoidal positions, √d embedding scaling, post-LayerNorm, ReLU and tied embeddings.
 - Radford et al. (2018), [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf), and Radford et al. (2019), [Language Models are Unsupervised Multitask Learners](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf): Transformer (GPT-2), with learned positions, pre-LayerNorm with a final LayerNorm and the scaled residual initialisation.
-- Ba, Kiros & Hinton (2016), [Layer Normalization](https://arxiv.org/abs/1607.06450): the normalisation in both Transformers.
+- Ba, Kiros & Hinton (2016), [Layer Normalization](https://arxiv.org/abs/1607.06450): the normalisation in Transformers (2017) and (GPT-2), and Model 03's default.
 - Hendrycks & Gimpel (2016), [Gaussian Error Linear Units](https://arxiv.org/abs/1606.08415): the GELU, in its tanh approximation, in Transformer (GPT-2).
 - Press & Wolf (2017), [Using the Output Embedding to Improve Language Models](https://arxiv.org/abs/1608.05859): the output layer tied to the token embedding.
 - Xiong et al. (2020), [On Layer Normalization in the Transformer Architecture](https://arxiv.org/abs/2002.04745): why post-LayerNorm tolerates large learning rates worse, used to read the 2017 design's divergence at η = 1.0.
+
+**Recipe and capacity study**
+- Kneser & Ney (1995), [Improved Backing-off for M-gram Language Modeling](https://doi.org/10.1109/ICASSP.1995.479394), and Chen & Goodman (1999), [An Empirical Study of Smoothing Techniques for Language Modeling](https://doi.org/10.1006/csla.1999.0128): interpolated modified Kneser-Ney and its discounts.
+- Heafield (2011), [KenLM: Faster and Smaller Language Model Queries](https://aclanthology.org/W11-2123/): the fallback discounts for dense orders.
+- Loshchilov & Hutter (2019), [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101): AdamW; Loshchilov & Hutter (2017), [SGDR](https://arxiv.org/abs/1608.03983): the cosine schedule.
+- Srivastava et al. (2014), [Dropout](https://jmlr.org/papers/v15/srivastava14a.html): dropout in Model 03.
+- Zhang & Sennrich (2019), [Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467); Shazeer (2020), [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202); Su et al. (2021), [RoFormer](https://arxiv.org/abs/2104.09864): RMSNorm, SwiGLU and rotary positions in Model 03.
+- Polyak & Juditsky (1992), [Acceleration of Stochastic Approximation by Averaging](https://doi.org/10.1137/0330046): averaging the weights, the idea behind the exponential moving average used for evaluation.
+- Sennrich, Haddow & Birch (2016), [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909), and Kudo (2018), [Subword Regularization](https://arxiv.org/abs/1804.10959): the BPE and Unigram LM tokenizers.
+- Li et al. (2020), [A System for Massively Parallel Hyperparameter Tuning](https://arxiv.org/abs/1810.05934): successive halving with full-length schedules (ASHA).
+- Efron (1979), [Bootstrap Methods: Another Look at the Jackknife](https://doi.org/10.1214/aos/1176344552): the bootstrap over test names for the secondary comparisons.
 
 **Initialisation and training dynamics**
 - LeCun, Bottou, Orr & Müller (1998), *Efficient BackProp*: LeCun-normal initialisation in the WaveNet tree.
