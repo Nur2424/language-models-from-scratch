@@ -80,9 +80,6 @@ All values in this section are inner-val NLL, mean of two seeds, descriptive.
 - **Data size:** the baseline gains 0.067 and then 0.048 per doubling of its training data (25%, 50%, 100% of train-inner), so it is strongly data-limited.
 - **Ensembles of the ten published checkpoints,** on dev: 2.032 for one model, 1.971 for all ten, a gain of 0.061.
 
-![Figure 1](../../../figures/out/rc_fig1.png)
-
-**Figure 1.** (a) Kneser-Ney by order against three neural models. (b) Inner-val NLL against CPU-hours per run, for the best configuration of each step. All on inner-val, mean of two seeds.
 
 ### Stage 2: recipe at the baseline's size (1 × 42, 23,604 parameters)
 
@@ -221,9 +218,6 @@ The forward steps sum to the total. The reverse contributions sum to 0.182, beca
 - **Architecture and EMA at 1 × 42:** together they give nothing. A2, 2.0231, equals F1, 2.0230.
 - **Architecture at 8 × 70:** it helps only with EMA, which repeats Stage 4's finding on fresh data and seeds.
 
-![Figure 2](../../../figures/out/rc_fig2.png)
-
-**Figure 2.** (a) Dev NLL along the forward path from B to F2. (b) Each part's gain added in order and removed from F2; ±2 SE over three seeds; shaded: ±0.01.
 
 ---
 
@@ -252,9 +246,6 @@ F2 − B per target on dev, averaged over seeds 0–9, with 95% intervals cluste
 
   Names of three letters are about 2% of names, so F2 still wins overall. Why it loses on them is not tested.
 
-![Figure 3](../../../figures/out/rc_fig3.png)
-
-**Figure 3.** F2 − B by (a) position, (b) context frequency and (c) name length; dev with 95% intervals clustered by name, and test by length, descriptive.
 
 The test values by position and context frequency were not computed. Stage 6 stored only per-name test values, and reading the test split again would break the single-use rule. This is a declared deviation from the plan.
 
@@ -344,6 +335,7 @@ Stage 6's summary script checks only whether the point estimate falls in the pre
 - **The attribution uses three seeds** and two orders among the 24 possible ones. The parts interact strongly, so any single number for a part depends on the order.
 - **B was trained with different code** (the Transformer study's) and its own 48-epoch protocol. F1 and B are therefore not identical apart from the recipe; A3 repeats the baseline's recipe in this study's code.
 - **The context-frequency breakdown uses the WaveNet study's 8-character window,** which is a proxy for a Transformer, which reads the whole prefix.
+- **Clipping was never varied.** Gradient clipping at norm 1.0 was part of every recipe. In runs without dropout it is active on 80–100% of the late steps, so it shapes those runs' updates; its effect was not measured.
 - **One dataset, small models, CPU.** The results describe this task at this scale. They do not claim to transfer to larger models or other data.
 
 ---

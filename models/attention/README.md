@@ -1,12 +1,12 @@
 # Transformers
 
-Two decoder-only, character-level Transformers that predict the next character of a name from every earlier character of it. Unlike the recurrent and hierarchical models, which fix by their structure how earlier characters reach a prediction, attention decides by content: each position takes a weighted average of all earlier positions, with weights computed from the characters themselves, and reaches any of them in one step.
+Decoder-only, character-level Transformers that predict the next character of a name from every earlier character of it. Unlike the recurrent and hierarchical models, which fix by their structure how earlier characters reach a prediction, attention decides by content: each position takes a weighted average of all earlier positions, with weights computed from the characters themselves, and reaches any of them in one step.
 
-- **Code:** [`transformer.py`](transformer.py), both models in one file
-- **Specification:** [`transformer_spec.md`](transformer_spec.md), approved before any code was written
+- **Code:** [`transformer.py`](transformer.py), Models 01 and 02 in one file; [`transformer_v2.py`](transformer_v2.py), Model 03
+- **Specifications:** [`transformer_spec.md`](transformer_spec.md) and [`transformer_v2_spec.md`](transformer_v2_spec.md), each approved before any code was written
 - **Configs:** [`configs/models/transformer_2017.yaml`](../../configs/models/transformer_2017.yaml), [`configs/models/gpt2_style.yaml`](../../configs/models/gpt2_style.yaml)
 - **Tests:** [`tests/models/attention/`](../../tests/models/attention/), including an independent reference implementation
-- **Results:** the [Transformer Part I study](../../training/transformer_study/)
+- **Results:** the [Transformer Part I study](../../training/transformer_study/) (Models 01 and 02) and the [recipe and capacity study](../../training/recipe_capacity_study/) (Model 03)
 
 ## The two models
 
@@ -83,6 +83,24 @@ From the [Transformer Part I study](../../training/transformer_study/), ten seed
 - **Model 01: test NLL 2.0644 ± 0.0006,** 0.020 above Model 02 at the same shape and learning rate, and level with the RNN and WaveNet.
 - **The advantage is not long-range.** Model 02's lead over WaveNet lies in the first eight characters of a name, which WaveNet's window also sees in full.
 - **Both models rely heavily on absolute position.** Removing early characters while keeping the rest at their positions costs little; resetting positions costs a lot.
+
+## Model 03: a configurable GPT-2-style Transformer
+
+[`transformer_v2.py`](transformer_v2.py) is Model 02 with four switches, written for the [recipe and capacity study](../../training/recipe_capacity_study/). Model 02 itself is frozen with its study and unchanged.
+
+| Option | Values | Default |
+|---|---|---|
+| `norm` | LayerNorm, or RMSNorm (Zhang & Sennrich 2019) | LayerNorm |
+| `ffn` | GELU, or SwiGLU (Shazeer 2020) with width round(8d/3), so the parameter count stays within about 1% | GELU |
+| `positions` | learned, or rotary (RoPE; Su et al. 2021), interleaved pairs, base 10,000 | learned |
+| `dropout` | on attention weights and both residual branches, with its own random generator | 0 |
+
+- **At its defaults it equals Model 02 bit for bit:** the same parameter values for the same seed, and bit-identical outputs. A test checks this. Its float64 reference implementation agrees to 1e-12.
+- **Any depth and width.** The study used shapes from 1 × 42 to 8 × 70, with head dimension 14.
+- **Any vocabulary with the same interface.** Model 03 accepts any vocabulary with `num_classes`, `pad_id`, `bos_id`, `eos_id`, `decode` and `to_dict`, so the study could train it on subword tokens.
+- **Config:** [`configs/models/transformer_v2.yaml`](../../configs/models/transformer_v2.yaml). **Tests:** [`test_transformer_v2.py`](../../tests/models/attention/test_transformer_v2.py) (114) and [`transformer_v2_reference.py`](../../tests/models/attention/transformer_v2_reference.py).
+
+**Result.** At 8 × 70 (476,280 parameters) with RMSNorm, SwiGLU and RoPE, trained with AdamW and evaluated with an average of its weights, Model 03 reaches a test NLL of **1.9333 ± 0.0008**, 0.111 below Model 02. Most of that gain comes from size and the training recipe, not from the three architectural options. [Report](../../results/experiments/recipe_capacity_study/REPORT.md)
 
 ## Limitation
 
