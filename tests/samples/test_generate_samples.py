@@ -36,6 +36,20 @@ def test_files_are_reproducible_and_valid(small, tmp_path):
         assert all(r["name"] and set(r["name"]) <= set("abcdefghijklmnopqrstuvwxyz") for r in rows)
         assert [gs.ORDER[r["status"]] for r in rows] == sorted(gs.ORDER[r["status"]] for r in rows)
     assert json.loads((tmp_path / "a" / "summary.json").read_text()) == json.loads(json.dumps(a))
+    # the browsing lists agree with the CSV files
+    new, real = {}, set()
+    for stem in ("t1", "k5"):
+        for r in csv.DictReader(open(tmp_path / "a" / f"{stem}.csv")):
+            if r["status"] == "new":
+                new.setdefault(r["name"], []).append(stem)
+            elif r["status"] in ("dev", "test"):
+                real.add(r["name"])
+    lines = (tmp_path / "a" / "all_new_names.txt").read_text().splitlines()
+    assert lines[0].startswith(f"{len(new)} distinct new names") and "two settings" in lines[0]
+    assert [ln.split()[0] for ln in lines[3:]] == sorted(new)
+    assert all(ln[18:] == ", ".join(new[ln.split()[0]]) for ln in lines[3:])
+    found = (tmp_path / "a" / "found_real_names.txt").read_text().splitlines()
+    assert found[2:] == sorted(real) and found[0].startswith(f"{len(real)} real names")
 
 
 def test_status_flags():

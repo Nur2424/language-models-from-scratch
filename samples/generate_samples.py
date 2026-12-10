@@ -6,7 +6,7 @@ the ten seeds: 1.9333). Its checkpoint is published, so nothing is downloaded or
 
 Usage (from the repository root)::
 
-    python3 -m samples.generate_samples        # writes samples/out/*.csv and samples/out/summary.json
+    python3 -m samples.generate_samples        # writes samples/out/: *.csv, summary.json and two .txt lists
 
 Every setting draws ``SAMPLES`` names with its own fixed generator seed, so the same command always
 gives the same names. Each CSV has one row per distinct name:
@@ -20,6 +20,10 @@ under the model at temperature 1, divided by letters + 1: low values are typical
 values unusual ones. Rows are sorted by status (new first), then alphabetically. Samples that
 reached 15 characters without ending, and the rare empty sample (the end token drawn first), are
 counted in the summary but not listed.
+
+Two lists for browsing are written alongside, combining all settings:
+``all_new_names.txt`` (every distinct new name, with the settings it was drawn in) and
+``found_real_names.txt`` (real names drawn that occur only in dev or test).
 """
 from __future__ import annotations
 
@@ -90,6 +94,30 @@ def status_of(name: str, splits: Any) -> str:
 
 
 ORDER = {"new": 0, "dev": 1, "test": 2, "train": 3}
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def write_lists(found: dict[str, dict[str, str]], out: Path) -> None:
+    """``found`` maps each setting (in order) to {name: status}. Writes the two browsing lists."""
+    new: dict[str, list[str]] = {}
+    real: set[str] = set()
+    for stem, statuses in found.items():
+        for name, status in statuses.items():
+            if status == "new":
+                new.setdefault(name, []).append(stem)
+            elif status in ("dev", "test"):
+                real.add(name)
+    n = len(found)
+    with open(out / "all_new_names.txt", "w") as fh:
+        fh.write(f"{len(new)} distinct new names (not anywhere in data/names.txt), "
+                 f"from all {NUMBER_WORDS.get(n, str(n))} settings.\n")
+        fh.write("Format: name    settings it was drawn in\n\n")
+        for name in sorted(new):
+            fh.write(f"{name:<18}{', '.join(new[name])}\n")
+    with open(out / "found_real_names.txt", "w") as fh:
+        fh.write(f"{len(real)} real names the model generated without ever seeing them (only in dev or test).\n\n")
+        for name in sorted(real):
+            fh.write(f"{name}\n")
 
 
 def generate(model: TransformerV2LanguageModel, vocab: Vocabulary, n: int = SAMPLES,
@@ -100,6 +128,7 @@ def generate(model: TransformerV2LanguageModel, vocab: Vocabulary, n: int = SAMP
     summary: dict[str, Any] = {"model": "F2 seed 0 (recipe and capacity study), moving-average weights",
                                "checkpoint": str(RUN.relative_to(REPO)) + "/model_best_ema.pt",
                                "samples_per_setting": n, "settings": {}}
+    statuses: dict[str, dict[str, str]] = {}
     for stem, temperature, top_k, top_p, seed in settings:
         drawn = model.generate(n, generator=make_generator(seed), temperature=temperature, top_k=top_k, top_p=top_p)
         finished = Counter(s.text for s in drawn if s.finished and s.text)
@@ -112,6 +141,7 @@ def generate(model: TransformerV2LanguageModel, vocab: Vocabulary, n: int = SAMP
             w.writerow(["name", "count", "length", "status", "nll_per_char"])
             for name, count, length, status, v in rows:
                 w.writerow([name, count, length, status, f"{v:.3f}"])
+        statuses[stem] = {name: status for name, _, _, status, _ in rows}
         by_status = Counter()
         for name, count, _, status, _ in rows:
             by_status[status] += count
@@ -124,6 +154,7 @@ def generate(model: TransformerV2LanguageModel, vocab: Vocabulary, n: int = SAMP
             "share_only_in_dev_or_test": (by_status["dev"] + by_status["test"]) / total if total else math.nan,
             "mean_length": sum(len(s.text) for s in drawn if s.finished and s.text) / total if total else math.nan}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    write_lists(statuses, out)
     return summary
 
 
