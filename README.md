@@ -6,10 +6,6 @@ The models of the first stages follow Andrej Karpathy's makemore lectures. The r
 
 [Generated names](#what-the-best-model-generates) · [Findings](#key-findings) · [Results](#results) · [Method](#how-the-evidence-was-produced) · [Engineering](#engineering) · [Studies](#the-studies) · [Limitations](#limitations) · [Reproduce](#reproduce) · [References](#references-and-acknowledgements)
 
-![Figure 1](figures/out/readme_fig1.png)
-
-**Figure 1.** (a) The predeclared primary comparisons, as paired differences in test NLL: each row is the mean over ten seeds with its 95% confidence interval, and the faint dots are the single seeds. The shaded band is ±0.01 nats, the smallest effect of interest fixed before any test evaluation. The comparison with WaveNet+BN was declared as an equivalence test and is shown with its 90% interval. Each row compares two models trained under the same protocol; rows from different protocols are not comparable. (b) Sensitivity of WaveNet+BN to the training protocol: the same model, with matched initial weights for each seed, trained under both protocols. They differ in batch construction (eight-character windows against whole names), loss normalisation (mean against sum / C), learning rate (0.03 against 0.1), epoch budget (26 against 30), steps per epoch (5,709 against 802) and data order, so the +0.0071 shift is the effect of the combined protocol change, not of any single component. Model names are defined [below](#results). Built by [`figures/`](figures/) from the published result files.
-
 ## What the best model generates
 
 Names sampled from the repository's best single model, an 8-layer Transformer with a test NLL of 1.93 nats per character, trained only on the training split of `data/names.txt`.
@@ -49,13 +45,9 @@ The project began with four of Andrej Karpathy's makemore lectures ([Neural Netw
 
 4. **The RNN learns an expansive recurrence but uses little distant context.** At initialisation, gradients shrink by 0.355 log-units per step, as mean-field signal-propagation theory predicts. Training raises the largest singular value of the recurrent matrix from 1.00 to 3.58 and tanh saturation from about 2% to 19%, and typical gradients then shrink by only 0.13 per step. Yet keeping only the last 8 characters of a long name raises the NLL of its late characters by just 0.016 ± 0.023 nats. [RNN report §7](results/experiments/rnn_study/REPORT.md#7-quantitative-results)
 
-5. **Two methodological results.** First, the training protocol alone moves the same model, WaveNet+BN, by +0.0071 in test NLL (95% CI 0.0020 to 0.0123), close to the size of the architectural effects (Figure 1b). This is why results are compared only within a protocol. Second, the diagnostic that measures context use in the RNN, restarting the name from its start token, is confounded for Transformers, because it also resets absolute positions. Keeping the positions removes most of the measured penalty: with only the last 3 characters, the Transformers lose 0.09–0.23 nats with positions kept against 2.3–2.5 with positions reset. [Report §7](results/experiments/transformer_study/REPORT.md#7-context-use-and-attention-t-rq3-t-rq4)
+5. **Two methodological results.** First, the training protocol alone moves the same model, WaveNet+BN, by +0.0071 in test NLL (95% CI 0.0020 to 0.0123), close to the size of the architectural effects. This is why results are compared only within a protocol. Second, the diagnostic that measures context use in the RNN, restarting the name from its start token, is confounded for Transformers, because it also resets absolute positions. Keeping the positions removes most of the measured penalty: with only the last 3 characters, the Transformers lose 0.09–0.23 nats with positions kept against 2.3–2.5 with positions reset. [Report §7](results/experiments/transformer_study/REPORT.md#7-context-use-and-attention-t-rq3-t-rq4)
 
 6. **Within a fixed budget, size and a modern recipe gain far more than architecture, and the recipe matters mostly for the larger model.** A follow-up study searched the training recipe, model size, architecture and tokenization on a held-out part of the training split within 45 CPU-hours, then retrained the result from scratch with ten fresh seeds under a pre-registered test. An 8-layer Transformer of width 70 (476k parameters), with RMSNorm, SwiGLU, rotary positions and an average of its weights (EMA), reaches a test NLL of 1.9333 ± 0.0008: 0.111 below Transformer (GPT-2) (95% CI 0.107 to 0.114, all ten seeds). At the baseline's size, the new recipe alone gains only 0.012, not established beyond the 0.01 margin, but removing it from the final model costs 0.048. Subword tokenizers lost to characters at every vocabulary size tried, and a count-based Kneser-Ney model of order 5 beats the published Transformer by 0.022. [Report §5–6](results/experiments/recipe_capacity_study/REPORT.md#5-test-results)
-
-![Figure 2](figures/out/readme_fig2.png)
-
-**Figure 2.** Where the architectural advantages come from. (a) WaveNet study: the paired difference in test NLL between WaveNet and the MLP, without and with batch normalisation, grouped by how often the target's 8-character context occurs in training. Exploratory: the categories were fixed on dev before the single test evaluation; intervals are 95% confidence intervals over ten seeds. (b) Transformer study: the paired difference in dev NLL between Transformer (GPT-2) and WaveNet+BN by the number of characters already read, positions 9–13 pooled. The shading marks what WaveNet+BN's window contains: the whole name so far up to i = 7, no start token at i = 8, fewer characters than the name from i = 9. The intervals are 95% intervals from standard errors clustered by name, which treat each name rather than each character as the unit of variation; seed variability enters through the average over ten seeds. The Transformer is ahead at positions 0, 2–5 and 7, by more than 0.01 at positions 2–5; from position 8 on, no difference is established. The panels come from different studies, endpoints and protocols, so their magnitudes are not directly comparable.
 
 ## Results
 
@@ -122,7 +114,7 @@ Within the MLP study, going from 3 to 8 characters of context lowers dev NLL by 
 
 - **Small scale.** One dataset of 32,033 names of at most 15 characters, models of about 23k parameters (up to 476k in the recipe and capacity study), ten seeds. Nothing here concerns long contexts or large models.
 - **Comparisons of bundles.** Tree against flat, and the 2017 against the GPT-2 design, change several choices at once; the results belong to those bundles.
-- **Protocol-bound results.** Every comparison holds within its training protocol, and the protocol itself moves results by about 0.007 (Figure 1b).
+- **Protocol-bound results.** Every comparison holds within its training protocol, and the protocol itself moves results by about 0.007.
 - **One optimiser per study.** The final models of the first five studies are trained with plain SGD; the recipe and capacity study uses AdamW. Architectural comparisons under other optimisers were not tested.
 
 Each study's report lists its own limitations in full.
@@ -132,7 +124,6 @@ Each study's report lists its own limitations in full.
 ```bash
 pip install -r requirements-dev.txt     # Python ≥ 3.10, PyTorch ≥ 2.0
 python3 -m pytest -q                    # the full test suite
-python3 figures/make_figures.py         # rebuild the figures from the published results
 ```
 
 Each study README describes its stages, what is published and how to check the results.
@@ -141,9 +132,8 @@ Each study README describes its stages, what is published and how to check the r
 models/      one folder per model family: code, specification and README
 training/    one folder per study: drivers, protocols and README
 results/     published study results (results/experiments/<study>/)
-figures/     the README figures, their shared style and bundled font
 samples/     names generated by the best model: the script and the full lists
-tests/       tests for every model, utility, study driver and figure
+tests/       tests for every model, utility and study driver
 utils/       shared infrastructure: data, splits, metrics, checkpoints, diagnostics
 configs/     base and per-model configuration
 data/        the dataset and its provenance

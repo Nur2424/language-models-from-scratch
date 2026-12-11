@@ -1,4 +1,4 @@
-"""Every relative link in the main README (and the figures README) must resolve: the file or folder
+"""Every relative link in the main README must resolve: the file or folder
 exists, and a #section anchor matches a heading of the target, as GitHub generates it."""
 import re
 import unicodedata
@@ -8,7 +8,7 @@ from urllib.parse import unquote
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-DOCUMENTS = ("README.md", "figures/README.md")
+DOCUMENTS = ("README.md",)
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
