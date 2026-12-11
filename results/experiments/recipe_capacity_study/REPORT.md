@@ -356,7 +356,7 @@ Stage 6's summary script checks only whether the point estimate falls in the pre
 - **Recorded bugs:**
   - The first run of the four larger tokenizers was stopped after one epoch by a divergence rule that compared against ln 27. The rule is right only for 27 characters and now compares against ln V. The stopped runs are kept in `_stage5a_ln27_bug/` and excluded from the ledger.
   - An earlier rule recorded a reserve use even when the use was refused; it was fixed before it affected any decision.
-- **Tests:** more than 200 tests for this study's code, including bit-identity of Model 03 with Model 02, float64 references, the decision rules and every procedure of Stages 6–7 end to end. `tests/figures` checks that every plotted number equals the recorded one.
+- **Tests:** more than 200 tests for this study's code, including bit-identity of Model 03 with Model 02, float64 references, the decision rules and every procedure of Stages 6–7 end to end.
 - **What is published:**
   - every run's configuration, history and status, and every stage's decisions, in this folder;
   - the 40 frozen Stage 6 checkpoints of F1 and F2.

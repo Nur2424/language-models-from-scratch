@@ -45,3 +45,6 @@ There is no shared `training` section. Training settings (learning rate, batch s
 number of epochs) differ in kind between models, so each model defines its own
 training configuration class next to its training procedure: `MLPTrainingConfig`,
 `BatchNormMLPTrainingConfig`, `WaveNetTrainingConfig` and `RNNTrainingConfig`.
+The recipe and capacity study declares its training settings as a `Recipe`
+([`training/recipe_capacity_study/recipe.py`](../training/recipe_capacity_study/recipe.py)),
+written in each stage's YAML file under `training/recipe_capacity_study/configs/`.

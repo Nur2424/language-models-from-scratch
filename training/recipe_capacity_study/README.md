@@ -2,6 +2,19 @@
 
 How far the loss on names falls with a modern training recipe, more capacity, architectural refinements and other tokenizations, starting from Transformer (GPT-2), and how much each change contributes. The design is in [`STAGE0_SPEC.md`](STAGE0_SPEC.md); the model is [Model 03](../../models/attention/transformer_v2_spec.md).
 
+**Result:** an 8-layer Transformer of width 70 (476,280 parameters) with RMSNorm, SwiGLU, rotary positions and an exponential moving average of its weights reaches a test NLL of **1.9333 ± 0.0008**, 0.111 below Transformer (GPT-2), within 32.5 of the 45 CPU-hours budgeted. The full account is the **[report](../../results/experiments/recipe_capacity_study/REPORT.md)**; the stage notes below give every intermediate result.
+
+| Stage | Question | Specification |
+|---|---|---|
+| 0 | Setup: data views, runner, budget, timing | [`STAGE0_SPEC.md`](STAGE0_SPEC.md) |
+| 1 | Reference points: Kneser-Ney, ensembles, data size | [`STAGE1_SPEC.md`](STAGE1_SPEC.md) |
+| 2 | The training recipe at the baseline's size | [`STAGE2_SPEC.md`](STAGE2_SPEC.md) |
+| 3 | Capacity × regularisation, depth against width | [`STAGE3_SPEC.md`](STAGE3_SPEC.md) |
+| 4 | RMSNorm, SwiGLU, rotary positions, head count, EMA | [`STAGE4_SPEC.md`](STAGE4_SPEC.md) |
+| 5 | Subword tokenization (BPE, Unigram LM) | [`STAGE5_SPEC.md`](STAGE5_SPEC.md) |
+| 6 | Pre-registered confirmation and the single test evaluation | [`STAGE6_SPEC.md`](STAGE6_SPEC.md) |
+| 7 | Attribution, loss breakdowns, samples | [`STAGE7_SPEC.md`](STAGE7_SPEC.md) |
+
 ## Code
 
 | File | Role |
@@ -11,6 +24,8 @@ How far the loss on names falls with a modern training recipe, more capacity, ar
 | `evaluation.py` | NLL per character, by position, and for probability-averaged ensembles |
 | `sweep.py` | Runs a declared stage with parallel workers and successive halving; keeps the compute ledger |
 | `run_lock.py` | Only one runner at a time |
+| `tokenizers.py` | BPE and Unigram LM tokenizers, written from scratch (Stage 5) |
+| `stage1.py` … `stage7.py` | Each stage's own steps and decision rules: summaries, choices, the pre-registration, freeze and single test pass (Stage 6), attribution and breakdowns (Stage 7) |
 | `configs/budget.yaml` | The 45 CPU-hour budget: each stage's share and the reserve |
 | `configs/<stage>.yaml` | One file per stage, written before the stage runs |
 
@@ -25,6 +40,20 @@ python3 -m training.recipe_capacity_study.sweep ledger   # CPU-hours used
 A run interrupted at any point resumes from its last finished epoch when the same command is repeated. A stage whose share of the budget is used stops; continuing needs `--use-reserve "<reason>"`, and the reason is recorded in `ledger.json`.
 
 Results go to `results/experiments/recipe_capacity_study/<stage>/<arm>/seed_<s>/`, with `stage.json` and `summary.json` per stage.
+
+Stages with steps beyond training have their own commands; each prints its result as JSON:
+
+```bash
+python3 -m training.recipe_capacity_study.stage1 kneser-ney     # also: ensembles, summary
+python3 -m training.recipe_capacity_study.stage2 summary        # likewise stage3, stage4: the stage's decision
+python3 -m training.recipe_capacity_study.stage5 tokenizers     # then secondary, lengths, summary
+python3 -m training.recipe_capacity_study.stage6 preregister    # then kneser_ney, dev, freeze, test (once), summary
+python3 -m training.recipe_capacity_study.stage7 attribution    # then breakdowns, samples, summary
+```
+
+`python3 -m training.recipe_capacity_study.stageN --help` lists a stage's commands. The order in which the study ran them is given in each stage's specification.
+
+**Checking the published results without retraining:** the run records, decisions and the 40 frozen Stage 6 checkpoints are published in [`results/experiments/recipe_capacity_study/`](../../results/experiments/recipe_capacity_study/). `stage6 summary` recomputes the test comparisons from the stored per-seed and per-name test values, and `stage7 summary` prints the attribution and breakdowns; `python3 -m pytest -q tests/training/recipe_capacity_study` runs the study's tests.
 
 ## Measured epoch times
 
